@@ -1,0 +1,169 @@
+# Nhật ký phát triển – Dịch Quán
+
+Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (UTC+7), lấy theo thời điểm file được ghi.
+
+## 2026-12-24
+
+### 10:32 – Tạo project
+
+- Tạo web app bằng Vite 8, React 19, TypeScript 7 (template `react-ts`), cài dependency bằng npm.
+- Xóa phần demo của template, thay bằng trang khung.
+- Đặt `lang="vi"` trong `index.html`.
+
+### 10:37 – Giao diện phong cách đạo quán
+
+- Đặt tên app là **Dịch Quán**.
+- Thêm menu bên trái, thu/mở được và nhớ trạng thái trong `localStorage`. Trên màn hình hẹp (tối đa 720px), menu mặc định thu gọn.
+- Thêm ba trang với nội dung tạm: Khởi Quái, Điển Tịch, Tàng Thư Các.
+- Chuyển trang bằng hash trên URL (ví dụ `#/khoi-quai`), không dùng thư viện router.
+- Màu gỗ sơn mài, đồng, giấy và đỏ chu sa; tự đổi sáng/tối theo hệ thống.
+- Nền trang có hình bát quái Tiên Thiên, favicon là hình thái cực.
+- Cài font `@fontsource-variable/eb-garamond` (có đủ dấu tiếng Việt, giấy phép OFL).
+
+### 10:46 – Sửa sidebar, thêm Quái Lục
+
+- Bỏ chữ 易觀 cạnh tên app, thay chữ Hán ở menu bằng icon SVG.
+- Bỏ nút "Thu gọn" ở chân menu; bấm vào hàng logo Dịch Quán để thu/mở.
+- Thêm khu vực tài khoản ở chân menu, hiện là hình chờ "Khách – Chưa đăng nhập".
+- Thêm trang **Quái Lục**, hiện còn trống.
+- Đổi Tàng Thư Các thành nơi chứa sách và ghi chú.
+
+### 10:48 – Hiệu ứng logo
+
+- Logo xoay một vòng trong 0,6 giây khi thu menu và xoay ngược lại khi mở.
+- Không chạy hiệu ứng nếu máy bật chế độ giảm chuyển động.
+
+### 10:50 – Gọn menu
+
+- Bỏ dòng mô tả nhỏ dưới tên các mục trong menu.
+
+### 11:07 – Tài liệu
+
+- Tạo thư mục `docs` và file nhật ký này.
+
+### 11:12 – Lập quẻ thủ công
+
+- Khởi Quái: chọn Âm/Dương và Động cho từng hào, đủ 6 hào thì hiện quẻ chủ, quẻ hỗ, quẻ biến.
+- Quẻ hỗ lấy hào 2-3-4 làm hạ quái, hào 3-4-5 làm thượng quái. Quẻ biến đổi các hào động.
+- Hào động có dấu `○` (lão dương) hoặc `×` (lão âm).
+- Thêm dữ liệu 8 quái và tên 64 quẻ (`src/data/hexagrams.ts`), phần tính quẻ tách riêng (`src/lib/hexagram.ts`).
+- Tung xu và Mai Hoa chưa dùng được, có tooltip "Đang phát triển".
+- Quẻ đang nhập chưa được lưu: tải lại trang hoặc chuyển mục là mất.
+
+### 11:16 – Tự chạy dev server
+
+- Thêm `.vscode/tasks.json` để VS Code tự chạy `npm run dev` khi mở thư mục. File này bị `.gitignore` bỏ qua nên chỉ có trên máy đang dùng.
+
+### 11:17 – Đổi cách đánh dấu hào động
+
+- Hào động chuyển cả vạch sang màu đỏ, bỏ dấu `○` và `×`.
+
+### 11:19 – Câu hỏi và thời gian lập quẻ
+
+- Khởi Quái: thêm ô "Việc cần hỏi" (không bắt buộc) và ô chọn thời gian lập quẻ, mặc định là lúc mở trang, có nút "Bây giờ".
+- Hiện thứ, ngày dương lịch và giờ địa chi; giờ Tý tính từ 23:00 đến 0:59 (`src/lib/time.ts`).
+- Phần kết quả nhắc lại câu hỏi và thời gian.
+- Chưa có âm lịch và can chi. Câu hỏi và thời gian cũng chưa được lưu.
+
+### 11:23 – Nhập thời gian theo dương lịch hoặc âm lịch
+
+- Thay ô chọn của trình duyệt bằng các ô ngày, tháng, năm, giờ (24 giờ), phút.
+- Chọn nhập theo dương lịch hoặc âm lịch; app tự đổi và luôn hiện cả hai.
+- Âm lịch tính theo múi giờ Việt Nam (UTC+7), có tháng nhuận, nhập được năm 1900–2100 (`src/lib/lunar.ts`).
+- Ngày âm đổi lúc 0:00, chưa theo lối sang ngày mới từ 23:00.
+- Mới có can chi của năm; ngày, tháng, giờ để sau.
+- Đã kiểm tra: đổi xuôi ngược khớp cho mọi ngày từ 1900 đến 2100; các ngày Tết và tháng nhuận đem đối chiếu đều khớp.
+- Sai số đã biết: 4 tháng âm có thể lệch 1 ngày vì sóc rơi sát nửa đêm (quanh 20/6/1944, 7/7/1967, 9/12/2072, 19/10/2085). Lịch in trước 1968 có thể khác do múi giờ.
+
+### 11:26 – Khởi Quái hai cột
+
+- Màn hình rộng: cột trái nhập, cột phải hiện quẻ và đứng yên khi cuộn. Màn hình hẹp vẫn là một cột.
+- Chia cột theo bề rộng vùng nội dung (từ 1080px), nên thu menu lại có thể đủ chỗ cho hai cột.
+- Hình quẻ lớn hơn. Khi chưa đủ hào thì hiện sẵn ba khung quẻ nét đứt.
+- Phần dưới cột phải để dành cho ô luận đoán và nút lưu.
+
+### 13:25 – Can chi từng hào
+
+- Quẻ chủ và quẻ biến hiện can chi bên phải từng hào, theo bảng nạp giáp truyền thống (Kinh Phòng). Quẻ hỗ không hiện.
+- Can chi của hào chỉ phụ thuộc thượng quái và hạ quái, không phụ thuộc thời gian lập quẻ.
+- Bảng nạp giáp nằm cùng dữ liệu 8 quái (`src/data/hexagrams.ts`).
+- Khi cột kết quả không đủ chỗ cho ba quẻ, quẻ biến xuống hàng dưới.
+- Chưa có ngũ hành, lục thân, thế/ứng và lục thú.
+
+### 13:29 – Ngũ hành, lục thân, thế/ứng
+
+- Bỏ can của từng hào, chỉ giữ chi kèm ngũ hành (ví dụ "Tuất - Thổ"). Chữ đổi màu theo hành, có màu riêng cho nền sáng và nền tối; vạch hào vẫn chỉ dùng màu đỏ cho hào động.
+- Kim dùng xám bạc, Thủy dùng xanh dương, vì trắng và đen khó đọc hoặc lẫn với chữ thường.
+- Thêm lục thân cho quẻ chủ và quẻ biến. Lục thân của quẻ biến tính theo cung của quẻ chủ.
+- Thêm thế/ứng, chỉ hiện ở quẻ chủ.
+- Cung của quẻ được tính từ 8 quẻ thuần (`src/lib/hexagram.ts`), chưa hiện tên cung trên màn hình.
+- Đã kiểm tra: cung và vị trí thế/ứng của cả 64 quẻ khớp bảng bát cung.
+
+### 13:33 – Can chi ngày, tháng, giờ và lục thú
+
+- Hiện can chi giờ, ngày, tháng dưới dòng âm lịch.
+- Can chi ngày đổi lúc 23:00. Ngày âm lịch vẫn đổi lúc 0:00, nên từ 23:00 đến 23:59 hai dòng lệch nhau một ngày.
+- Tháng can chi tính theo tiết khí, xét tới giờ phút lập quẻ; tháng Dần bắt đầu từ Lập Xuân. Lập quẻ trong vài phút sát lúc giao tiết thì nên đối chiếu thêm với lịch.
+- Thêm lục thú ở quẻ chủ, an theo can ngày từ hào Sơ lên.
+- Sửa lỗi quẻ hỗ giãn quá rộng trên màn hình lớn, đẩy quẻ biến ra sát mép phải.
+
+### 13:35 – Canh đều ba quẻ
+
+- Ba quẻ chia cột bằng nhau, vạch hào dài tối đa 200px và dày như ở bước chọn hào.
+- Chữ mỗi hào xếp hai dòng: lục thân trên chi, lục thú trên thế/ứng.
+- Chỉ chia cột nhập và cột kết quả khi vùng nội dung từ 1300px (trước là 1080px). Hẹp hơn thì kết quả nằm dưới phần nhập, để ba quẻ có đủ chỗ.
+
+### 13:41 – Trình bày kết quả theo hai bảng
+
+- Trên là hình quẻ chủ và quẻ biến kèm tên và họ quẻ, dưới là hai bảng hào đặt cạnh nhau. Vùng kết quả hẹp hơn 800px thì xếp dọc.
+- Dòng có hào động tô đỏ ở cả hai bảng và hai hình quẻ; riêng cột Chi – Hành luôn giữ màu ngũ hành.
+- Thêm họ quẻ, lục hợp/lục xung, phục thần và tuần không (đánh dấu K, tính theo ngày lập quẻ).
+- Ẩn quẻ hỗ vì lối Lục Hào không dùng; hàm tính quẻ hỗ vẫn còn trong `src/lib/hexagram.ts`. Bỏ số thứ tự và dòng thượng quái/hạ quái.
+- Khi không có hào động, cột Lục Thú chuyển sang bảng quẻ chủ.
+- Chia cột nhập và cột kết quả khi vùng nội dung từ 1436px (trước là 1300px).
+- Chưa có câu đề của từng quẻ (như "Hổ lạc hãm khanh"), cần nguồn dữ liệu.
+
+## Các mục trong app
+
+| Mục | Vai trò | Trạng thái |
+|---|---|---|
+| Khởi Quái | Lập quẻ | Lập thủ công được; Tung xu, Mai Hoa đang phát triển |
+| Quái Lục | Lưu quẻ đã lập kèm luận đoán | Trang trống, chưa lưu được |
+| Điển Tịch | Tra cứu bát quái, 64 quẻ, ngũ hành | Mới có danh mục dự kiến |
+| Tàng Thư Các | Sách và ghi chú cá nhân | Trang trống |
+
+## Định hướng đã chốt
+
+- Nhập quẻ bằng tay trước, các cách lập quẻ khác bổ sung sau.
+- App chỉ hỗ trợ; phần luận giải do người dùng tự viết.
+- Quẻ đã lập được lưu kèm luận đoán.
+- App sẽ có đăng nhập.
+
+## Việc còn lại
+
+- [ ] Chốt lối luận (Lục Hào, hay quẻ từ/hào từ, Mai Hoa) để biết cần hiển thị dữ liệu gì
+- [x] Nhập quẻ bằng tay ở Khởi Quái
+- [x] Câu hỏi và thời gian lập quẻ
+- [x] Đổi dương lịch và âm lịch
+- [x] Chi và ngũ hành từng hào (nạp giáp)
+- [x] Lục thân, thế/ứng
+- [x] Lục thú
+- [x] Can chi ngày, tháng, giờ (tháng tính theo tiết khí)
+- [ ] Lập quẻ bằng Tung xu và Mai Hoa
+- [ ] Lưu quẻ và luận đoán ở Quái Lục
+- [ ] Nội dung cho Điển Tịch và Tàng Thư Các
+- [ ] Đăng nhập, kèm backend và database
+
+## Khi trang không tự cập nhật
+
+1. Kiểm tra terminal `dev server` còn chạy không. Mỗi project chỉ chạy được một dev server.
+2. Bấm F5.
+3. Nếu vẫn lỗi, mở file vừa sửa và lưu lại. Dev server có thể đã đọc file lúc đang ghi dở và giữ bản rỗng.
+
+## Lệnh thường dùng
+
+```bash
+npm run dev      # chạy thử
+npm run build    # kiểm tra kiểu và build
+npm run lint     # kiểm tra lỗi code
+```
