@@ -4,19 +4,22 @@ import HexagramCard from '../components/HexagramCard'
 import Icon from '../components/Icon'
 import LifeStages from '../components/LifeStages'
 import LineInput from '../components/LineInput'
+import LineRelations from '../components/LineRelations'
 import LineTable from '../components/LineTable'
 import MethodPicker from '../components/MethodPicker'
+import QuickInput from '../components/QuickInput'
 import ReadingDetails from '../components/ReadingDetails'
 import { getReading, getSpirits, type Line } from '../lib/hexagram'
+import { lineLabels } from '../lib/relations'
 import {
   getCurrentTime,
+  getDayBranch,
   getDayStars,
   getDayStem,
   getEmptyBranches,
+  getMonthBranch,
 } from '../lib/time'
 
-// Bottom to top, matching the order of the lines.
-const lineLabels = ['Sơ', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Thượng']
 const blankLines: (Line | null)[] = lineLabels.map(() => null)
 
 function KhoiQuai() {
@@ -28,11 +31,14 @@ function KhoiQuai() {
   const [isFormHidden, setIsFormHidden] = useState(false)
   // The tool takes the place of the form.
   const [isToolOpen, setIsToolOpen] = useState(false)
+  // The line of the primary hexagram whose relations the tool lists.
+  const [selectedLine, setSelectedLine] = useState<number | null>(null)
   const formRef = useRef<HTMLDivElement>(null)
   const resultRef = useRef<HTMLElement>(null)
   const hideButtonRef = useRef<HTMLButtonElement>(null)
   const showButtonRef = useRef<HTMLButtonElement>(null)
   const toolRef = useRef<HTMLElement>(null)
+  const relationsRef = useRef<HTMLElement>(null)
   const toolFormButtonRef = useRef<HTMLButtonElement>(null)
   const formToolButtonRef = useRef<HTMLButtonElement>(null)
   const filled = lines.filter((line) => line !== null)
@@ -48,18 +54,40 @@ function KhoiQuai() {
 
   function cast() {
     setIsCast(true)
-    // In the one-column layout the result sits below the form, out of sight.
+    setIsToolOpen(true)
+    setSelectedLine(null)
     requestAnimationFrame(() => {
-      const result = resultRef.current
-      if (result && result.getBoundingClientRect().top > innerHeight / 2) {
-        result.scrollIntoView()
-      }
+      // The cast button goes away with the form.
+      toolFormButtonRef.current?.focus({ preventScroll: true })
+      // The result may be out of sight: below the tool in the one-column
+      // layout, or above when the page was scrolled down to the button.
+      const top = resultRef.current?.getBoundingClientRect().top ?? 0
+      if (top < 0 || top > innerHeight / 2) resultRef.current?.scrollIntoView()
     })
   }
 
   function clear() {
     setLines(blankLines)
     setIsCast(false)
+    setSelectedLine(null)
+  }
+
+  function selectLine(index: number) {
+    if (isToolOpen && index === selectedLine) {
+      setSelectedLine(null)
+      return
+    }
+    setSelectedLine(index)
+    setIsToolOpen(true)
+    requestAnimationFrame(() => {
+      const table = relationsRef.current
+      if (!table) return
+      const { top, bottom } = table.getBoundingClientRect()
+      const middle = (top + bottom) / 2
+      if (middle < 0 || middle > innerHeight) {
+        table.scrollIntoView({ block: 'nearest' })
+      }
+    })
   }
 
   /** Call after swapping panels: the pressed button goes away with the old one. */
@@ -142,7 +170,11 @@ function KhoiQuai() {
 
         <MethodPicker />
 
-        <p>Chọn Âm hoặc Dương cho từng hào, bắt đầu từ hào Sơ ở dưới cùng.</p>
+        <QuickInput lines={lines} onChange={setLines} />
+
+        <p>
+          Hoặc chọn Âm hay Dương cho từng hào, bắt đầu từ hào Sơ ở dưới cùng.
+        </p>
         <ol className="line-inputs" reversed>
           {lines
             .map((line, index) => (
@@ -183,7 +215,23 @@ function KhoiQuai() {
           formButtonRef={toolFormButtonRef}
           onShowForm={() => showForm(formToolButtonRef)}
           onHide={reading ? hidePanel : undefined}
-        />
+          present={reading?.primary.notes.map(({ branch }) => branch)}
+          pinned={
+            reading && selectedLine !== null
+              ? reading.primary.notes[selectedLine].branch
+              : null
+          }
+        >
+          {reading && selectedLine !== null && (
+            <LineRelations
+              ref={relationsRef}
+              reading={reading}
+              index={selectedLine}
+              dayBranch={getDayBranch(castTime)}
+              monthBranch={getMonthBranch(castTime)}
+            />
+          )}
+        </LifeStages>
       )}
 
       <section
@@ -234,6 +282,8 @@ function KhoiQuai() {
                     dayStars={dayStars}
                     // They move here when there is no changed table.
                     spirits={reading.changed ? undefined : spirits}
+                    selected={isToolOpen ? selectedLine : null}
+                    onSelect={selectLine}
                   />
                 )}
               </section>

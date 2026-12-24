@@ -1,4 +1,5 @@
 import type { Hexagram, LineNote } from '../lib/hexagram'
+import { lineLabels } from '../lib/relations'
 import type { DayStars } from '../lib/time'
 import LineGlyph from './LineGlyph'
 
@@ -12,6 +13,10 @@ type LineTableProps = {
   spirits?: string[]
   /** The changed table mirrors the primary one and leaves out its columns. */
   isChanged?: boolean
+  /** Index of the selected line. */
+  selected?: number | null
+  /** Makes the lines selectable. */
+  onSelect?: (index: number) => void
 }
 
 const shortRelatives: Record<LineNote['relative'], string> = {
@@ -42,6 +47,8 @@ function LineTable({
   dayStars,
   spirits,
   isChanged = false,
+  selected = null,
+  onSelect,
 }: LineTableProps) {
   const { lines, notes, hidden, self, response } = hexagram
 
@@ -57,12 +64,33 @@ function LineTable({
     const hiddenNote = hidden[index]
     const glyph = (
       <td className="line-cell">
-        <LineGlyph line={line} />
+        {onSelect ? (
+          // For the keyboard; the click is handled by the whole row.
+          <button
+            type="button"
+            className="line-select"
+            aria-label={`Quan hệ của hào ${lineLabels[index]}`}
+            aria-pressed={index === selected}
+          >
+            <LineGlyph line={line} />
+          </button>
+        ) : (
+          <LineGlyph line={line} />
+        )}
       </td>
     )
+    const classes = [
+      line.moving && 'is-moving',
+      onSelect && 'is-selectable',
+      index === selected && 'is-selected',
+    ]
 
     return (
-      <tr key={index} className={line.moving ? 'is-moving' : undefined}>
+      <tr
+        key={index}
+        className={classes.filter(Boolean).join(' ') || undefined}
+        onClick={onSelect && (() => onSelect(index))}
+      >
         {!isChanged && (
           <>
             {glyph}

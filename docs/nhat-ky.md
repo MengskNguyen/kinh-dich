@@ -157,6 +157,35 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Chưa đánh dấu ở phục thần.
 - Trên màn hình hẹp, bảng hào viết tắt lục thân (Huynh, Tử, Tài, Quan, Phụ) và lục thú (Long, Tước, Trần, Xà, Hổ, Vũ) để không phải cuộn ngang.
 
+### 18:05 – Chọn nhanh khi lập quẻ thủ công
+
+- Khởi Quái: thêm khối "Chọn nhanh" phía trên 6 hào, gồm thượng quái và hạ quái, mỗi lựa chọn có hình quái (`src/components/QuickInput.tsx`).
+- Khối này và 6 hào bên dưới luôn khớp nhau: chọn quái thì điền 3 hào tương ứng, sửa từng hào thì quái đổi theo. Quái chưa đủ 3 hào thì để trống.
+- Hào động vẫn chọn ở từng hào. Đổi quái vẫn giữ các hào động đã chọn.
+
+### 18:08 – Mở công cụ sau khi khởi quẻ
+
+- Bấm "Khởi quẻ" thì khung Vòng Trường Sinh thay chỗ bảng lập quẻ. Bấm icon bút lông để về bảng, dữ liệu đã nhập vẫn còn.
+
+### 18:10 – Ẩn/hiện bảng 12 giai đoạn
+
+- Vòng Trường Sinh: thêm nút ẩn/hiện bảng 12 giai đoạn dưới sơ đồ. Lựa chọn được nhớ trên trình duyệt.
+
+### 18:15 – Quan hệ của từng hào
+
+- Bấm vào một hào ở bảng quẻ chủ thì Vòng Trường Sinh hiện thêm bảng quan hệ của hào đó với nguyệt, nhật và các hào còn lại; hào động có màu đỏ. Bấm lại để bỏ chọn.
+- Bảng gồm sinh khắc, nhị hợp, tam hợp, xung, hình, và giai đoạn nếu là Trường Sinh, Đế Vượng, Mộ hoặc Tuyệt. Tam hợp ghi khi hai chi cùng một cục, chưa xét đủ ba chi.
+- Hào động có thêm hàng "Hào biến" của chính nó. Hào biến của các hào khác không liệt kê.
+- Bảng nằm bên phải sơ đồ, hoặc dưới sơ đồ khi khung hẹp. Phần tính nằm trong `src/lib/relations.ts`.
+
+### 18:22 – Ghim sơ đồ theo hào đang chọn
+
+- Khi chọn một hào, sơ đồ Vòng Trường Sinh tô nền ô chi của hào đó và hiện mũi tên của chi này. Trỏ vào ô khác thì hiện mũi tên của ô đó, bỏ ra thì trở lại theo hào đang chọn.
+
+### 18:23 – Làm mờ chi không có trong quẻ
+
+- Khi đã khởi quẻ, sơ đồ Vòng Trường Sinh làm mờ các chi không có trong 6 hào quẻ chủ và các mũi tên nối tới chúng. Chưa khởi quẻ thì vẫn làm mờ các chi không liên quan tới ô đang trỏ.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |

@@ -1,3 +1,4 @@
+import type { Branch } from '../data/hexagrams'
 import {
   branches,
   getSunLongitude,
@@ -74,9 +75,13 @@ export function getDayStars(time: CastTime): DayStars {
   }
 }
 
-function getDayName(time: CastTime) {
+export function getDayBranch(time: CastTime) {
   const day = toJdn(time) + (time.hour === 23 ? 1 : 0)
-  return `${stems[getDayStem(time)]} ${branches[(day + 1) % 12]}`
+  return branches[(day + 1) % 12] as Branch
+}
+
+function getDayName(time: CastTime) {
+  return `${stems[getDayStem(time)]} ${getDayBranch(time)}`
 }
 
 function getHourName(time: CastTime) {
@@ -85,13 +90,21 @@ function getHourName(time: CastTime) {
 }
 
 /** Months follow the solar terms; month Dần starts at Lập Xuân (315°). */
-function getMonthName(time: CastTime) {
+function getMonthIndex(time: CastTime) {
   const moment = toJdn(time) + (time.hour + time.minute / 60) / 24
-  const index = Math.floor(((getSunLongitude(moment) + 45) % 360) / 30)
+  return Math.floor(((getSunLongitude(moment) + 45) % 360) / 30)
+}
+
+export function getMonthBranch(time: CastTime) {
+  return branches[(getMonthIndex(time) + 2) % 12] as Branch
+}
+
+function getMonthName(time: CastTime) {
+  const index = getMonthIndex(time)
   // Before Lập Xuân the month still belongs to the previous year.
   const year = time.month <= 2 && index >= 10 ? time.year - 1 : time.year
   const yearStem = (year + 6) % 10
-  return `${stems[(yearStem * 2 + 2 + index) % 10]} ${branches[(index + 2) % 12]}`
+  return `${stems[(yearStem * 2 + 2 + index) % 10]} ${getMonthBranch(time)}`
 }
 
 export function formatSolar(time: CastTime) {

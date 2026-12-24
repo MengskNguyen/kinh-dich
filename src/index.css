@@ -703,6 +703,38 @@ select.text-field option {
   visibility: visible;
 }
 
+.quick-input {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.quick-trigrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-trigrams label {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.quick-trigrams .text-field {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+@container page (max-width: 400px) {
+  .quick-trigrams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .line-inputs {
   display: grid;
   gap: 10px;
@@ -1097,6 +1129,29 @@ select.text-field option {
   color: var(--water);
 }
 
+.line-table .is-selectable {
+  cursor: pointer;
+}
+
+.line-table .is-selectable:hover {
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+}
+
+.line-table .is-selected,
+.line-table .is-selected:hover {
+  background: var(--soft);
+  box-shadow: inset 3px 0 var(--cinnabar);
+}
+
+.line-select {
+  display: block;
+  width: 100%;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .line-table .is-moving td:not(.line-element) {
   color: var(--fire);
 }
@@ -1180,6 +1235,47 @@ select.text-field option {
   }
 }
 
+/* Measured on the tool itself: beside the result it is narrow too. */
+.life-stages {
+  container: tool / inline-size;
+}
+
+.life-body {
+  margin-bottom: 14px;
+}
+
+@container tool (min-width: 800px) {
+  .life-body:has(.line-relations) {
+    display: grid;
+    grid-template-columns: 386px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* Keeps the legend on one line under the narrower diagram. */
+  .life-body:has(.line-relations) .life-legend {
+    gap: 0;
+  }
+}
+
+.line-relations {
+  scroll-margin-block: 16px;
+}
+
+.line-relations h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.line-relations .life-table {
+  white-space: normal;
+}
+
+.line-relations .is-moving :is(th, td):not([data-element]) {
+  color: var(--fire);
+}
+
 .life-stages-header {
   margin-bottom: 16px;
 }
@@ -1219,7 +1315,13 @@ select.text-field option {
   transition: opacity 120ms ease;
 }
 
-.life-cell.is-dimmed {
+.life-cell.is-pinned {
+  background: color-mix(in srgb, currentColor 14%, var(--card));
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+
+.life-cell.is-dimmed,
+.life-arrow.is-dimmed {
   opacity: 0.35;
 }
 
@@ -1352,7 +1454,13 @@ select.text-field option {
   font-weight: 400;
 }
 
+.life-table-toggle {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
 .life-table-frame {
+  margin-top: 10px;
   overflow: hidden;
   border: 1px solid var(--card-edge);
   border-radius: 10px;

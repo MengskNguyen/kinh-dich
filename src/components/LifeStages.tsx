@@ -1,15 +1,15 @@
-import { useState, type Ref } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import {
   branchElements,
-  firstLifeBranches,
   lifeStages,
   type Branch,
   type Element,
 } from '../data/hexagrams'
 import { branches } from '../lib/lunar'
+import { getStageBranch, punishCircles, punishPair } from '../lib/relations'
 import Icon from './Icon'
 
-type Stage = (typeof lifeStages)[number]
+const TABLE_STORAGE_KEY = 'life-table-hidden'
 
 // Grid areas (row / column) of the diagram, laid out like the branches on a
 // hand: Tỵ to Thân on top, Dần to Hợi at the bottom.
@@ -28,11 +28,6 @@ const branchAreas: Record<Branch, string> = {
   Hợi: '4 / 4',
 }
 
-function getBranch(element: Element, stage: Stage) {
-  const first = branches.indexOf(firstLifeBranches[element])
-  return branches[(first + lifeStages.indexOf(stage)) % 12] as Branch
-}
-
 // The usual order for this table, not the generating cycle of `elements`.
 const tableElements: Element[] = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ']
 
@@ -40,7 +35,7 @@ const tableElements: Element[] = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ']
 function getMark(branch: Branch) {
   for (const stage of ['Mộ', 'Tuyệt'] as const) {
     const found = tableElements.filter(
-      (element) => getBranch(element, stage) === branch,
+      (element) => getStageBranch(element, stage) === branch,
     )
     // Earth always comes with water, which goes first and gives the color.
     if (found.length > 0) {
@@ -70,14 +65,6 @@ type Arrow = {
   relation: RelationId
   isMutual?: boolean
 }
-
-// Each branch punishes the next one, and the last one punishes the first. Tý
-// and Mão punish each other; the branches left over punish themselves.
-const punishCircles: Branch[][] = [
-  ['Dần', 'Tỵ', 'Thân'],
-  ['Sửu', 'Tuất', 'Mùi'],
-]
-const punishPair: Branch[] = ['Tý', 'Mão']
 
 const diagramBranches = Object.keys(branchAreas) as Branch[]
 
@@ -229,7 +216,12 @@ function getArrowPath(arrow: Arrow, arrows: Arrow[]) {
   return `M${start.x} ${start.y}${curve}${end.x} ${end.y}`
 }
 
-function Arrows({ arrows }: { arrows: Arrow[] }) {
+type ArrowsProps = {
+  arrows: Arrow[]
+  isDimmed: (branch: Branch) => boolean
+}
+
+function Arrows({ arrows, isDimmed }: ArrowsProps) {
   return (
     <svg
       className="life-arrows"
@@ -255,10 +247,15 @@ function Arrows({ arrows }: { arrows: Arrow[] }) {
       {arrows.map((arrow) => {
         const { from, to, relation, isMutual } = arrow
         const head = `url(#life-arrow-${relation})`
+        const classes = [
+          'life-arrow',
+          from === to && 'is-loop',
+          (isDimmed(from) || isDimmed(to)) && 'is-dimmed',
+        ]
         return (
           <path
             key={from + to + relation}
-            className={from === to ? 'life-arrow is-loop' : 'life-arrow'}
+            className={classes.filter(Boolean).join(' ')}
             data-relation={relation}
             d={getArrowPath(arrow, arrows)}
             markerStart={isMutual ? head : undefined}
@@ -276,6 +273,12 @@ type LifeStagesProps = {
   onShowForm: () => void
   /** Left out while there is no result to make room for. */
   onHide?: () => void
+  /** The branches in the hexagram; the others are dimmed. */
+  present?: Branch[]
+  /** The branch of the selected line. */
+  pinned?: Branch | null
+  /** Shown beside the diagram, or below it when there is no room. */
+  children?: ReactNode
 }
 
 function LifeStages({
@@ -283,20 +286,49 @@ function LifeStages({
   formButtonRef,
   onShowForm,
   onHide,
+  present,
+  pinned = null,
+  children,
 }: LifeStagesProps) {
-  // The branch being pointed at, whose arrows are shown.
-  const [active, setActive] = useState<Branch | null>(null)
+  const [pointed, setPointed] = useState<Branch | null>(null)
+  // The branch whose arrows are shown: the pinned one unless pointing.
+  const active = pointed ?? pinned
+  // A tapped branch stays pointed at; selecting another line takes over.
+  const [lastPinned, setLastPinned] = useState(pinned)
+  if (pinned !== lastPinned) {
+    setLastPinned(pinned)
+    setPointed(null)
+  }
   const [hiddenRelations, setHiddenRelations] = useState<RelationId[]>([])
+  // Remembered, because the tool opens again with every cast.
+  const [isTableHidden, setIsTableHidden] = useState(
+    () => localStorage.getItem(TABLE_STORAGE_KEY) === 'true',
+  )
   const arrows = active
     ? getArrows(active).filter(
         ({ relation }) => !hiddenRelations.includes(relation),
       )
     : []
 
+  function isDimmed(branch: Branch) {
+    if (branch === active) return false
+    if (present) return !present.includes(branch)
+    return (
+      active !== null &&
+      !arrows.some(({ from, to }) => [from, to].includes(branch))
+    )
+  }
+
   function toggleRelation(id: RelationId) {
     setHiddenRelations((hidden) =>
       hidden.includes(id) ? hidden.filter((item) => item !== id) : [...hidden, id],
     )
+  }
+
+  function toggleTable() {
+    const next = !isTableHidden
+    setIsTableHidden(next)
+    localStorage.setItem(TABLE_STORAGE_KEY, String(next))
   }
 
   return (
@@ -332,92 +364,103 @@ function LifeStages({
         </div>
       </header>
 
-      <div
-        className="life-diagram"
-        role="group"
-        aria-label="Quan hệ, Mộ và Tuyệt của các địa chi"
-      >
-        {diagramBranches.map((branch) => {
-          const mark = getMark(branch)
-          const isRightHalf = Number(branchAreas[branch].at(-1)) > 2
-          const isDimmed =
-            active !== null &&
-            active !== branch &&
-            !arrows.some(({ from, to }) => [from, to].includes(branch))
-          const classes = [
-            'life-cell',
-            isRightHalf && 'is-right-half',
-            isDimmed && 'is-dimmed',
-          ]
-          return (
-            <div
-              key={branch}
-              className={classes.filter(Boolean).join(' ')}
-              data-element={branchElements[branch]}
-              style={{ gridArea: branchAreas[branch] }}
-              onPointerEnter={() => setActive(branch)}
-              onPointerLeave={(event) => {
-                // Lifting a finger also leaves; the arrows stay after a tap.
-                if (event.pointerType !== 'touch') setActive(null)
-              }}
-              onFocus={() => setActive(branch)}
-              onBlur={({ relatedTarget }) => {
-                // The arrows stay while moving on to the legend, to show what
-                // it turns on and off.
-                if (!relatedTarget?.closest('.life-legend')) setActive(null)
-              }}
-            >
-              <button
-                type="button"
-                className="life-branch"
-                aria-label={describeRelations(branch)}
-              >
-                {branch}
-              </button>
-              {mark && (
-                <span className="tooltip-anchor">
+      <div className="life-body">
+        <div>
+          <div
+            className="life-diagram"
+            role="group"
+            aria-label="Quan hệ, Mộ và Tuyệt của các địa chi"
+          >
+            {diagramBranches.map((branch) => {
+              const mark = getMark(branch)
+              const isRightHalf = Number(branchAreas[branch].at(-1)) > 2
+              const classes = [
+                'life-cell',
+                isRightHalf && 'is-right-half',
+                isDimmed(branch) && 'is-dimmed',
+                branch === pinned && 'is-pinned',
+              ]
+              return (
+                <div
+                  key={branch}
+                  className={classes.filter(Boolean).join(' ')}
+                  data-element={branchElements[branch]}
+                  style={{ gridArea: branchAreas[branch] }}
+                  onPointerEnter={() => setPointed(branch)}
+                  onPointerLeave={(event) => {
+                    // Lifting a finger also leaves; the arrows stay after a tap.
+                    if (event.pointerType !== 'touch') setPointed(null)
+                  }}
+                  onFocus={() => setPointed(branch)}
+                  onBlur={({ relatedTarget }) => {
+                    // The arrows stay while moving on to the legend, to show what
+                    // it turns on and off.
+                    if (!relatedTarget?.closest('.life-legend')) setPointed(null)
+                  }}
+                >
                   <button
                     type="button"
-                    className="life-mark"
-                    data-element={mark.element}
-                    data-stage={mark.stage}
-                    aria-label={mark.text}
+                    className="life-branch"
+                    aria-label={describeRelations(branch)}
                   >
-                    {mark.stage[0]}
+                    {branch}
                   </button>
-                  <span role="tooltip" className="tooltip">
-                    {mark.text}
-                  </span>
-                </span>
-              )}
-            </div>
-          )
-        })}
-        {active && <Arrows arrows={arrows} />}
-      </div>
+                  {mark && (
+                    <span className="tooltip-anchor">
+                      <button
+                        type="button"
+                        className="life-mark"
+                        data-element={mark.element}
+                        data-stage={mark.stage}
+                        aria-label={mark.text}
+                      >
+                        {mark.stage[0]}
+                      </button>
+                      <span role="tooltip" className="tooltip">
+                        {mark.text}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+            {active && <Arrows arrows={arrows} isDimmed={isDimmed} />}
+          </div>
 
-      <div
-        className="life-legend"
-        role="group"
-        aria-label="Bật tắt mũi tên"
-        onBlur={({ currentTarget, relatedTarget }) => {
-          if (!currentTarget.contains(relatedTarget)) setActive(null)
-        }}
-      >
-        {relations.map(({ id, name }) => (
-          <button
-            key={id}
-            type="button"
-            data-relation={id}
-            aria-pressed={!hiddenRelations.includes(id)}
-            onClick={() => toggleRelation(id)}
+          <div
+            className="life-legend"
+            role="group"
+            aria-label="Bật tắt mũi tên"
+            onBlur={({ currentTarget, relatedTarget }) => {
+              if (!currentTarget.contains(relatedTarget)) setPointed(null)
+            }}
           >
-            {name}
-          </button>
-        ))}
+            {relations.map(({ id, name }) => (
+              <button
+                key={id}
+                type="button"
+                data-relation={id}
+                aria-pressed={!hiddenRelations.includes(id)}
+                onClick={() => toggleRelation(id)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        {children}
       </div>
 
-      <div className="life-table-frame">
+      <button
+        type="button"
+        className="plain-button life-table-toggle"
+        aria-expanded={!isTableHidden}
+        aria-controls="life-table"
+        onClick={toggleTable}
+      >
+        {isTableHidden ? 'Hiện bảng 12 giai đoạn' : 'Ẩn bảng 12 giai đoạn'}
+      </button>
+      <div id="life-table" className="life-table-frame" hidden={isTableHidden}>
         <table className="life-table" aria-labelledby="life-stages-title">
           <thead>
             <tr>
@@ -434,7 +477,7 @@ function LifeStages({
               <tr key={stage} data-stage={stage}>
                 <th scope="row">{stage}</th>
                 {tableElements.map((element) => {
-                  const branch = getBranch(element, stage)
+                  const branch = getStageBranch(element, stage)
                   return (
                     <td key={element} data-element={branchElements[branch]}>
                       {branch}
