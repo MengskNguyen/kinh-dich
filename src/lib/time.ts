@@ -53,6 +53,27 @@ export function getEmptyBranches(time: CastTime) {
   return [branches[(start + 10) % 12], branches[(start + 11) % 12]]
 }
 
+export type DayStars = {
+  /** Đào hoa */
+  peach: string
+  /** Dịch mã */
+  horse: string
+}
+
+/** The branches holding the two stars that follow from the day's branch. */
+export function getDayStars(time: CastTime): DayStars {
+  const day = toJdn(time) + (time.hour === 23 ? 1 : 0)
+  // Trường Sinh of the trine the day belongs to: Thân for Thân, Tý and Thìn,
+  // then Tỵ, Dần and Hợi for the other three.
+  const start = [8, 5, 2, 11][((day + 1) % 12) % 4]
+  return {
+    // The stage right after it, Mộc Dục.
+    peach: branches[(start + 1) % 12],
+    // The branch that clashes with it.
+    horse: branches[(start + 6) % 12],
+  }
+}
+
 function getDayName(time: CastTime) {
   const day = toJdn(time) + (time.hour === 23 ? 1 : 0)
   return `${stems[getDayStem(time)]} ${branches[(day + 1) % 12]}`

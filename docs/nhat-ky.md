@@ -137,6 +137,26 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Núi, dải gió, cành mai và nét núi ở menu được đồ lại từ hình mẫu thành nét vector, nằm trong `src/assets/scenery/`. Thay cho tranh tự vẽ trước đó.
 - Núi, dải gió và nét núi ở menu lấy màu từ CSS nên đổi theo nền sáng/tối. Cành mai có màu sẵn trong file.
 
+### 15:36 – Ẩn/hiện bảng lập quẻ
+
+- Khi đã có kết quả, góc trên bên phải bảng lập quẻ có icon để ẩn bảng; kết quả khi đó chiếm hết chiều ngang. Dữ liệu đã nhập được giữ nguyên khi hiện lại.
+- Ở màn hình một cột, bảng lập quẻ rộng hết vùng nội dung và vạch hào co giãn theo.
+
+### 15:44 – Công cụ Vòng Trường Sinh
+
+- Thêm icon cạnh icon ẩn bảng để mở Vòng Trường Sinh. Khung này thay chỗ bảng lập quẻ, kết quả vẫn xem được bên cạnh; góc khung có icon bút lông để về bảng lập quẻ và icon để ẩn khung.
+- Khung gồm sơ đồ 12 địa chi có chữ M (Mộ) hoặc T (Tuyệt) ở góc ô, trỏ vào để xem của hành nào, và bảng 12 giai đoạn của ngũ hành (`src/components/LifeStages.tsx`).
+- Trỏ hoặc chạm vào một ô thì hiện mũi tên nhị hợp, tam hợp, xung và hình tới các chi liên quan, các ô còn lại mờ đi. Tam hợp vẽ thành tam giác theo thứ tự, ví dụ Thân → Tý → Thìn → Thân.
+- Bấm vào chú thích dưới sơ đồ để bật/tắt từng loại mũi tên; đóng công cụ thì trở lại bật hết.
+- Hình gồm hai bộ tam hình (Dần → Tỵ → Thân, Sửu → Tuất → Mùi), Tý và Mão hình nhau, còn Thìn, Ngọ, Dậu, Hợi tự hình.
+- Bảng tính từ chi khởi Trường Sinh của mỗi hành, đi thuận 12 chi. Thổ khởi ở Thân, giống Thủy.
+
+### 16:16 – Đào hoa và dịch mã
+
+- Bảng hào có thêm cột "Sao": "Đào" cho hào trùng đào hoa, "Mã" cho hào trùng dịch mã, tính theo chi ngày lập quẻ (đổi ngày lúc 23:00).
+- Chưa đánh dấu ở phục thần.
+- Trên màn hình hẹp, bảng hào viết tắt lục thân (Huynh, Tử, Tài, Quan, Phụ) và lục thú (Long, Tước, Trần, Xà, Hổ, Vũ) để không phải cuộn ngang.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |

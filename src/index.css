@@ -413,8 +413,9 @@ main p {
 
 /* Khởi Quái */
 
-.casting-form {
-  max-width: 600px;
+.casting-form,
+.life-stages {
+  position: relative;
   padding: 22px 24px 24px;
   background: color-mix(in srgb, var(--card) 92%, transparent);
   border: 1px solid var(--card-edge);
@@ -427,13 +428,36 @@ main p {
   scroll-margin-top: 20px;
 }
 
+.casting.is-form-hidden .casting-result {
+  margin-top: 0;
+}
+
+.form-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.icon-button {
+  width: 36px;
+  padding: 0;
+}
+
+.casting-form .form-tools,
+.life-stages .form-tools {
+  position: absolute;
+  top: 14px;
+  right: 24px;
+  margin: 0;
+}
+
 .casting-result-content {
   container: result / inline-size;
 }
 
 /* Measured on the page area, so collapsing the sidebar makes room too. */
 @container page (min-width: 1440px) {
-  .casting {
+  .casting:not(.is-form-hidden) {
     display: grid;
     grid-template-columns: 600px minmax(0, 1fr);
     gap: 36px;
@@ -689,7 +713,7 @@ select.text-field option {
 
 .line-input {
   display: grid;
-  grid-template-columns: 76px 200px auto;
+  grid-template-columns: 76px 1fr auto;
   gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
@@ -1007,7 +1031,6 @@ select.text-field option {
 
 .line-table-scroll {
   margin-top: 14px;
-  padding: 7px 0;
   overflow-x: auto;
   background: color-mix(in srgb, var(--card) 92%, transparent);
   border: 1px solid var(--card-edge);
@@ -1025,7 +1048,7 @@ select.text-field option {
 
 .line-table th,
 .line-table td {
-  padding: 8px 4px;
+  padding: 8px 3px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1038,6 +1061,10 @@ select.text-field option {
   background: var(--soft);
 }
 
+.short-text {
+  display: none;
+}
+
 .line-cell .line-bar {
   display: block;
   width: 26px;
@@ -1045,23 +1072,28 @@ select.text-field option {
   margin: 0 auto;
 }
 
-.line-element[data-element='Mộc'] {
+.line-element[data-element='Mộc'],
+.life-stages [data-element='Mộc'] {
   color: var(--wood);
 }
 
-.line-element[data-element='Hỏa'] {
+.line-element[data-element='Hỏa'],
+.life-stages [data-element='Hỏa'] {
   color: var(--fire);
 }
 
-.line-element[data-element='Thổ'] {
+.line-element[data-element='Thổ'],
+.life-stages [data-element='Thổ'] {
   color: var(--earth);
 }
 
-.line-element[data-element='Kim'] {
+.line-element[data-element='Kim'],
+.life-stages [data-element='Kim'] {
   color: var(--metal);
 }
 
-.line-element[data-element='Thủy'] {
+.line-element[data-element='Thủy'],
+.life-stages [data-element='Thủy'] {
   color: var(--water);
 }
 
@@ -1085,18 +1117,324 @@ select.text-field option {
   }
 }
 
+@container result (max-width: 520px) {
+  .full-text {
+    display: none;
+  }
+
+  .short-text {
+    display: inline;
+  }
+}
+
+@container result (max-width: 430px) {
+  .line-table {
+    font-size: 0.8em;
+  }
+
+  /* Breaks after the hyphen, only when there is no room for one line. */
+  .hidden-note {
+    white-space: normal;
+  }
+}
+
 @container result (max-width: 400px) {
   .line-table {
-    font-size: 0.74em;
+    font-size: 0.7em;
   }
 
   .line-table th,
   .line-table td {
-    padding-inline: 2px;
+    padding-inline: 1px;
   }
 
   .line-cell .line-bar {
     width: 20px;
+  }
+}
+
+/* Without a changed hexagram, the one table has all the columns. */
+@container result (max-width: 290px) {
+  .reading-side:only-child .line-table {
+    font-size: 0.64em;
+  }
+}
+
+/* Vòng Trường Sinh */
+
+.life-stages {
+  --grave: #7a5cc0;
+  --severed: #b8437f;
+  --pair: #12766f;
+  --trine: #7a4fc4;
+  --clash: #b3261e;
+  --punish: #c2570c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .life-stages {
+    --pair: #57c7bd;
+    --trine: #b79af0;
+    --clash: #f0776a;
+    --punish: #f2a65a;
+  }
+}
+
+.life-stages-header {
+  margin-bottom: 16px;
+}
+
+.life-stages-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.life-stages [data-stage='Mộ'] {
+  background: color-mix(in srgb, var(--grave) 12%, var(--card));
+}
+
+.life-stages [data-stage='Tuyệt'] {
+  background: color-mix(in srgb, var(--severed) 12%, var(--card));
+}
+
+.life-diagram {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 92px));
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+/* The border takes the color of the branch's element. */
+.life-cell {
+  position: relative;
+  aspect-ratio: 1;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1.5px solid;
+  border-radius: 8px;
+  transition: opacity 120ms ease;
+}
+
+.life-cell.is-dimmed {
+  opacity: 0.35;
+}
+
+.life-branch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: default;
+}
+
+.life-stages [data-relation='pair'] {
+  --relation: var(--pair);
+}
+
+.life-stages [data-relation='trine'] {
+  --relation: var(--trine);
+}
+
+.life-stages [data-relation='clash'] {
+  --relation: var(--clash);
+}
+
+.life-stages [data-relation='punish'] {
+  --relation: var(--punish);
+}
+
+.life-arrows {
+  position: absolute;
+  inset: 0;
+  grid-area: 1 / 1 / 5 / 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.life-arrows marker {
+  fill: var(--relation);
+}
+
+.life-arrow {
+  fill: none;
+  stroke: var(--relation);
+  stroke-width: 2;
+}
+
+.life-arrow[data-relation='punish']:not(.is-loop) {
+  stroke-dasharray: 5 4;
+}
+
+.life-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+
+.life-legend button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 10px;
+  color: var(--ink-soft);
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.life-legend button:hover {
+  background: var(--soft);
+}
+
+.life-legend [aria-pressed='false'] {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.life-legend button::before {
+  width: 22px;
+  border-top: 2px solid var(--relation);
+  content: '';
+}
+
+.life-legend [data-relation='punish']::before {
+  border-top-style: dashed;
+}
+
+/* Pinned to the corner so the branch names stay centered in every cell. */
+.life-diagram .tooltip-anchor {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.life-mark {
+  position: relative;
+  display: block;
+  width: 22px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 20px;
+  border: 0;
+  border-radius: 0 6px;
+  cursor: help;
+}
+
+/* A larger area to tap. */
+.life-mark::after {
+  position: absolute;
+  inset: -4px -4px -8px -8px;
+  content: '';
+}
+
+/* Above the cell, so the branch name stays readable. */
+.life-diagram .tooltip {
+  top: auto;
+  bottom: calc(100% + 6px);
+  font-weight: 400;
+}
+
+.life-table-frame {
+  overflow: hidden;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+}
+
+.life-table {
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  border-collapse: collapse;
+}
+
+.life-table th,
+.life-table td {
+  padding: 6px 4px;
+}
+
+.life-table tbody tr {
+  border-top: 1px solid var(--rule);
+}
+
+.life-table th {
+  font-weight: 600;
+}
+
+.life-table thead th {
+  background: var(--soft);
+}
+
+@container page (max-width: 480px) {
+  .life-diagram {
+    gap: 4px;
+  }
+
+  .life-cell {
+    font-size: 1rem;
+  }
+
+  /* Leaves room for the two buttons. */
+  .life-stages-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .life-legend {
+    gap: 0;
+    font-size: 0.75rem;
+  }
+
+  .life-legend button {
+    gap: 5px;
+    min-height: 36px;
+    padding-inline: 3px;
+  }
+
+  .life-legend button::before {
+    width: 14px;
+  }
+
+  .life-mark {
+    line-height: 18px;
+  }
+
+  /* Grows toward the middle, away from the edges of the page. */
+  .life-diagram .tooltip {
+    left: 0;
+    transform: none;
+  }
+
+  .life-diagram .is-right-half .tooltip {
+    right: 0;
+    left: auto;
+  }
+
+  .life-table {
+    font-size: 0.75rem;
+  }
+
+  .life-table th,
+  .life-table td {
+    padding-inline: 2px;
   }
 }
 
@@ -1110,8 +1448,19 @@ select.text-field option {
     padding: 28px 14px 56px;
   }
 
-  .casting-form {
+  /* Reaches the edges of the page area, past the padding of main. */
+  .casting-form,
+  .life-stages {
+    margin-inline: -14px;
     padding: 16px 14px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .casting-form .form-tools,
+  .life-stages .form-tools {
+    top: 10px;
+    right: 14px;
   }
 
   .calendar-choice .choice {

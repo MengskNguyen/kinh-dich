@@ -1,13 +1,19 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import CastTimeText from '../components/CastTimeText'
 import HexagramCard from '../components/HexagramCard'
 import Icon from '../components/Icon'
+import LifeStages from '../components/LifeStages'
 import LineInput from '../components/LineInput'
 import LineTable from '../components/LineTable'
 import MethodPicker from '../components/MethodPicker'
 import ReadingDetails from '../components/ReadingDetails'
 import { getReading, getSpirits, type Line } from '../lib/hexagram'
-import { getCurrentTime, getDayStem, getEmptyBranches } from '../lib/time'
+import {
+  getCurrentTime,
+  getDayStars,
+  getDayStem,
+  getEmptyBranches,
+} from '../lib/time'
 
 // Bottom to top, matching the order of the lines.
 const lineLabels = ['Sơ', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Thượng']
@@ -19,12 +25,22 @@ function KhoiQuai() {
   const [lines, setLines] = useState(blankLines)
   // Set by the cast button; later changes then update the reading directly.
   const [isCast, setIsCast] = useState(false)
+  const [isFormHidden, setIsFormHidden] = useState(false)
+  // The tool takes the place of the form.
+  const [isToolOpen, setIsToolOpen] = useState(false)
+  const formRef = useRef<HTMLDivElement>(null)
   const resultRef = useRef<HTMLElement>(null)
+  const hideButtonRef = useRef<HTMLButtonElement>(null)
+  const showButtonRef = useRef<HTMLButtonElement>(null)
+  const toolRef = useRef<HTMLElement>(null)
+  const toolFormButtonRef = useRef<HTMLButtonElement>(null)
+  const formToolButtonRef = useRef<HTMLButtonElement>(null)
   const filled = lines.filter((line) => line !== null)
   const isComplete = filled.length === lines.length
   const reading = isCast && isComplete ? getReading(filled) : null
   const spirits = getSpirits(getDayStem(castTime))
   const emptyBranches = getEmptyBranches(castTime)
+  const dayStars = getDayStars(castTime)
 
   function setLine(index: number, line: Line) {
     setLines(lines.map((current, i) => (i === index ? line : current)))
@@ -46,9 +62,77 @@ function KhoiQuai() {
     setIsCast(false)
   }
 
+  /** Call after swapping panels: the pressed button goes away with the old one. */
+  function moveTo(
+    button: RefObject<HTMLElement | null>,
+    panel: RefObject<HTMLElement | null>,
+  ) {
+    requestAnimationFrame(() => {
+      button.current?.focus({ preventScroll: true })
+      // Keep what was just revealed in view when the layout above it changes.
+      if (panel.current && panel.current.getBoundingClientRect().top < 0) {
+        panel.current.scrollIntoView()
+      }
+    })
+  }
+
+  function showForm(button: RefObject<HTMLElement | null>) {
+    setIsToolOpen(false)
+    setIsFormHidden(false)
+    moveTo(button, formRef)
+  }
+
+  /** Hides the form or the tool, whichever is there. */
+  function hidePanel() {
+    setIsToolOpen(false)
+    setIsFormHidden(true)
+    moveTo(showButtonRef, resultRef)
+  }
+
+  function openTool() {
+    setIsToolOpen(true)
+    moveTo(toolFormButtonRef, toolRef)
+  }
+
+  const renderToolButton = (ref?: RefObject<HTMLButtonElement | null>) => (
+    <button
+      ref={ref}
+      type="button"
+      className="plain-button icon-button"
+      aria-label="Vòng Trường Sinh"
+      title="Vòng Trường Sinh"
+      onClick={openTool}
+    >
+      <Icon name="cycle" />
+    </button>
+  )
+
   return (
-    <div className="casting">
-      <div className="casting-form">
+    <div
+      className={
+        isFormHidden && !isToolOpen ? 'casting is-form-hidden' : 'casting'
+      }
+    >
+      <div
+        ref={formRef}
+        className="casting-form"
+        hidden={isFormHidden || isToolOpen}
+      >
+        <div className="form-tools">
+          {renderToolButton(formToolButtonRef)}
+          {reading && (
+            <button
+              ref={hideButtonRef}
+              type="button"
+              className="plain-button icon-button"
+              aria-label="Ẩn bảng lập quẻ"
+              title="Ẩn bảng lập quẻ"
+              onClick={hidePanel}
+            >
+              <Icon name="panel-hide" />
+            </button>
+          )}
+        </div>
         <ReadingDetails
           question={question}
           castTime={castTime}
@@ -93,12 +177,36 @@ function KhoiQuai() {
         </div>
       </div>
 
+      {isToolOpen && (
+        <LifeStages
+          ref={toolRef}
+          formButtonRef={toolFormButtonRef}
+          onShowForm={() => showForm(formToolButtonRef)}
+          onHide={reading ? hidePanel : undefined}
+        />
+      )}
+
       <section
         ref={resultRef}
         className="casting-result"
         aria-label="Kết quả"
       >
         <div className="casting-result-content">
+          {isFormHidden && !isToolOpen && (
+            <div className="form-tools">
+              <button
+                ref={showButtonRef}
+                type="button"
+                className="plain-button icon-button"
+                aria-label="Hiện bảng lập quẻ"
+                title="Hiện bảng lập quẻ"
+                onClick={() => showForm(hideButtonRef)}
+              >
+                <Icon name="panel-show" />
+              </button>
+              {renderToolButton()}
+            </div>
+          )}
           {question.trim() && (
             <p className="reading-question">{question.trim()}</p>
           )}
@@ -123,6 +231,7 @@ function KhoiQuai() {
                     label="Các hào của quẻ chủ"
                     hexagram={reading.primary}
                     emptyBranches={emptyBranches}
+                    dayStars={dayStars}
                     // They move here when there is no changed table.
                     spirits={reading.changed ? undefined : spirits}
                   />
@@ -143,6 +252,7 @@ function KhoiQuai() {
                       label="Các hào của quẻ biến"
                       hexagram={reading.changed}
                       emptyBranches={emptyBranches}
+                      dayStars={dayStars}
                       spirits={spirits}
                       isChanged
                     />

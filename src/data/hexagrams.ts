@@ -93,6 +93,31 @@ export const branchElements: Record<Branch, Element> = {
   Hợi: 'Thủy',
 }
 
+// Vòng Trường Sinh, the twelve stages an element goes through.
+export const lifeStages = [
+  'Trường Sinh',
+  'Mộc Dục',
+  'Quan Đới',
+  'Lâm Quan',
+  'Đế Vượng',
+  'Suy',
+  'Bệnh',
+  'Tử',
+  'Mộ',
+  'Tuyệt',
+  'Thai',
+  'Dưỡng',
+] as const
+
+// The branch where each element is at Trường Sinh; the rest follow in order.
+export const firstLifeBranches: Record<Element, Branch> = {
+  Mộc: 'Hợi',
+  Hỏa: 'Dần',
+  Thổ: 'Thân',
+  Kim: 'Tỵ',
+  Thủy: 'Thân',
+}
+
 // Lục thân, by how many steps the line's element is after the palace's one.
 export const relatives = [
   'Huynh Đệ',
