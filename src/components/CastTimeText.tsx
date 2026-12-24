@@ -4,16 +4,23 @@ import {
   formatStemBranches,
   type CastTime,
 } from '../lib/time'
+import Icon, { type IconName } from './Icon'
 
-function CastTimeText({ castTime }: { castTime: CastTime }) {
+type CastTimeTextProps = {
+  castTime: CastTime
+  icon: IconName
+}
+
+function CastTimeText({ castTime, icon }: CastTimeTextProps) {
   return (
-    <p className="cast-time-text">
-      Dương lịch: {formatSolar(castTime)}
-      <br />
-      Âm lịch: {formatLunar(castTime)}
-      <br />
-      Can chi: {formatStemBranches(castTime)}
-    </p>
+    <div className="cast-time-text">
+      <Icon name={icon} />
+      <div>
+        <p>Dương lịch: {formatSolar(castTime)}</p>
+        <p>Âm lịch: {formatLunar(castTime)}</p>
+        <p>Can chi: {formatStemBranches(castTime)}</p>
+      </div>
+    </div>
   )
 }
 

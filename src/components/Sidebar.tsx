@@ -1,5 +1,6 @@
 import { routes, type RoutePath } from '../routes'
 import NavIcon from './NavIcon'
+import { SidebarScenery } from './Scenery'
 import Taiji from './Taiji'
 
 type SidebarProps = {
@@ -19,6 +20,7 @@ function Sidebar({
 
   return (
     <aside className="sidebar">
+      <SidebarScenery />
       <button
         type="button"
         className="brand"

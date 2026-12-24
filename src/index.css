@@ -1,11 +1,20 @@
 @import '@fontsource-variable/eb-garamond';
 
 :root {
-  --paper: #f2ebdc;
-  --ink: #2a2420;
-  --ink-soft: #655a4e;
-  --rule: #cbbda3;
-  --cinnabar: #a3301f;
+  --paper: #f7eee1;
+  --card: #fcf6ec;
+  --card-edge: #dcc6a4;
+  --soft: #f1e3cf;
+  --ink: #2a1f1a;
+  --ink-soft: #655448;
+  --rule: #dfcdb2;
+  --cinnabar: #9c1b1b;
+  --cinnabar-deep: #741213;
+
+  /* Scenery */
+  --mist: #5d534a;
+  --silk: #b98d58;
+  --sun: #e39a85;
 
   --wood: #2f6b3a;
   --fire: #b3261e;
@@ -13,10 +22,12 @@
   --metal: #5f6670;
   --water: #1f5a8c;
 
-  --lacquer: #2b1813;
-  --lacquer-edge: #150b08;
-  --lacquer-hover: #3d241c;
+  --lacquer: #2c0f0e;
+  --lacquer-deep: #1b0908;
+  --lacquer-hover: #46201b;
   --bronze: #d2b078;
+  /* Bronze that stays visible on the page background. */
+  --accent: #a06a2c;
   --bronze-soft: #ab8f65;
   --seal-text: #fbeedb;
 
@@ -34,19 +45,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1b1815;
-    --ink: #e6d9c0;
-    --ink-soft: #a99b84;
-    --rule: #463c30;
-    --cinnabar: #b53a27;
+    --paper: #1a1311;
+    --card: #231a17;
+    --card-edge: #55412f;
+    --soft: #33261f;
+    --ink: #eadcc4;
+    --ink-soft: #b3a28b;
+    --rule: #44352a;
+    --cinnabar: #b02a24;
+    --cinnabar-deep: #7d1717;
+    --mist: #a3968a;
+    --silk: #a9804c;
+    --sun: #a24a38;
     --wood: #7fbf87;
     --fire: #f0776a;
     --earth: #d9a648;
     --metal: #c9ced6;
     --water: #74b0e0;
-    --lacquer: #120c0a;
-    --lacquer-edge: #38241a;
-    --lacquer-hover: #261813;
+    --accent: #c79a5c;
+    --lacquer: #210c0b;
+    --lacquer-deep: #120605;
+    --lacquer-hover: #3a1a16;
   }
 }
 
@@ -69,6 +88,17 @@ body {
   font-family: var(--han);
 }
 
+.icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Layout */
 
 .app {
@@ -85,7 +115,7 @@ body {
 main {
   position: relative;
   min-height: 100dvh;
-  padding: 56px clamp(24px, 6vw, 88px);
+  padding: 36px clamp(24px, 3.5vw, 64px) 72px;
   /* Unlike hidden, clip lets the casting result stay sticky. */
   overflow: clip;
   isolation: isolate;
@@ -112,9 +142,25 @@ main p {
   width: var(--sidebar-width);
   overflow: hidden auto;
   color: var(--bronze);
-  background: var(--lacquer);
-  border-right: 4px double var(--lacquer-edge);
+  background: linear-gradient(var(--lacquer), var(--lacquer-deep));
+  border-right: 3px double var(--bronze-soft);
   transition: width 240ms ease;
+}
+
+/* Everything else in the sidebar stays above the drawing. */
+.sidebar > * {
+  position: relative;
+}
+
+.sidebar > .sidebar-scenery {
+  position: absolute;
+  bottom: 84px;
+  left: 0;
+  width: var(--sidebar-open);
+  aspect-ratio: 206 / 236;
+  background: var(--bronze-soft);
+  mask: url('./assets/scenery/sidebar.svg') 0 0 / 100% 100%;
+  pointer-events: none;
 }
 
 .sidebar-text {
@@ -148,9 +194,26 @@ main p {
   cursor: pointer;
 }
 
+.sidebar li {
+  padding: 3px 7px;
+}
+
+.nav-link {
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
 .brand:hover,
 .nav-link:hover {
   background: var(--lacquer-hover);
+}
+
+.nav-link[aria-current] {
+  color: var(--seal-text);
+  background: linear-gradient(var(--cinnabar), var(--cinnabar-deep));
+  border-color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  box-shadow: 0 0 12px rgb(190 50 40 / 0.35);
 }
 
 .brand:focus-visible,
@@ -204,15 +267,6 @@ main p {
   border-radius: 3px;
 }
 
-.nav-link[aria-current] .nav-icon {
-  color: var(--seal-text);
-  background: var(--cinnabar);
-}
-
-.nav-link[aria-current] .nav-name {
-  color: var(--seal-text);
-}
-
 .nav-name,
 .nav-description {
   display: block;
@@ -230,7 +284,6 @@ main p {
 
 .account {
   padding-block: 16px;
-  border-top: 1px solid var(--lacquer-hover);
 }
 
 .avatar {
@@ -246,19 +299,79 @@ main p {
 
 /* Page */
 
-.bagua {
+.scenery {
   position: absolute;
-  right: -130px;
-  bottom: -130px;
+  inset: 0;
   z-index: -1;
-  width: min(620px, 90vw);
-  opacity: 0.06;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Sized by the drawing, 1308 by 125. All parts keep their place in it. */
+.scenery-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: max(900px, min(84%, 1840px));
+  aspect-ratio: 1308 / 125;
+}
+
+.scenery-top > * {
+  position: absolute;
+}
+
+/* The drawings are masks, so their colours follow the theme. */
+.scenery-hills {
+  inset: 0;
+  /* Grey for the small hill above the ribbon, then ribbon and mountains. */
+  background:
+    linear-gradient(var(--mist), var(--mist)) 32% 0 / 17% 56% no-repeat,
+    linear-gradient(90deg, var(--silk) 41%, var(--mist) 44%);
+  mask: url('./assets/scenery/header.svg') 0 0 / 100% 100%;
+}
+
+.scenery-sun {
+  top: 7.6%;
+  left: 42.4%;
+  width: 5.05%;
+}
+
+.scenery-plum {
+  top: 0;
+  right: 0;
+  width: 25.08%;
+  height: 100%;
+  background: url('./assets/scenery/plum.svg') 0 0 / 100% 100%;
+}
+
+.scenery-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: max(700px, min(100%, 1500px));
+  aspect-ratio: 998 / 140;
+  background: var(--mist);
+  mask:
+    linear-gradient(90deg, transparent, #000 20%),
+    url('./assets/scenery/footer.svg') 0 0 / 100% 100%;
+  mask-composite: intersect;
+}
+
+@media (prefers-color-scheme: dark) {
+  .scenery-plum {
+    filter: brightness(1.35);
+  }
+}
+
+/* The sun would sit right behind the page title. */
+@container page (max-width: 860px) {
+  .scenery-sun {
+    display: none;
+  }
 }
 
 .page-header {
-  margin-bottom: 36px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--rule);
+  margin-bottom: 28px;
 }
 
 .page-han {
@@ -269,8 +382,9 @@ main p {
 
 .page-header h1 {
   margin: 0;
+  color: color-mix(in srgb, var(--ink) 75%, var(--cinnabar));
   font-size: 2.6rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -299,10 +413,18 @@ main p {
 
 /* Khởi Quái */
 
+.casting-form {
+  max-width: 600px;
+  padding: 22px 24px 24px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 1px solid var(--card-edge);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgb(90 50 20 / 0.08);
+}
+
 .casting-result {
-  margin-top: 36px;
-  padding-top: 28px;
-  border-top: 1px solid var(--rule);
+  margin-top: 32px;
+  scroll-margin-top: 20px;
 }
 
 .casting-result-content {
@@ -310,32 +432,46 @@ main p {
 }
 
 /* Measured on the page area, so collapsing the sidebar makes room too. */
-@container page (min-width: 1436px) {
+@container page (min-width: 1440px) {
   .casting {
     display: grid;
-    grid-template-columns: 540px minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: 600px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
   }
 
   .casting-result {
+    height: 100%;
     margin-top: 0;
-    padding: 0 0 0 48px;
-    border-top: 0;
-    border-left: 1px solid var(--rule);
   }
 
   .casting-result-content {
     position: sticky;
-    top: 40px;
+    top: 24px;
   }
 }
 
 .reading-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  max-width: 60ch;
-  margin-bottom: 40px;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.field-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.field-heading .icon,
+.cast-time-text .icon,
+.plain-button .icon {
+  color: var(--accent);
 }
 
 .text-field {
@@ -344,9 +480,9 @@ main p {
   padding: 6px 12px;
   color: inherit;
   font: inherit;
-  background: none;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--paper) 60%, var(--card));
+  border: 1px solid var(--card-edge);
+  border-radius: 8px;
 }
 
 textarea.text-field {
@@ -363,8 +499,18 @@ textarea.text-field {
   border-color: var(--ink-soft);
 }
 
+/* The arrow's colour reads on both light and dark. */
 select.text-field {
-  background: var(--paper);
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23a5763e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+  appearance: none;
+}
+
+select.text-field option {
+  background: var(--card);
 }
 
 .text-field[aria-invalid='true'] {
@@ -379,7 +525,23 @@ select.text-field {
 
 .calendar-choice {
   display: flex;
-  gap: 6px;
+  justify-self: start;
+  background: var(--soft);
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+}
+
+.calendar-choice .choice {
+  min-width: 116px;
+  background: none;
+  border-color: transparent;
+  border-radius: 9px;
+}
+
+.calendar-choice .choice[aria-pressed='true'] {
+  color: var(--seal-text);
+  background: linear-gradient(var(--cinnabar), var(--cinnabar-deep));
+  border-color: var(--cinnabar-deep);
 }
 
 .time-fields {
@@ -410,18 +572,64 @@ select.text-field {
 }
 
 .cast-time-text {
+  display: flex;
+  gap: 12px;
   color: var(--ink-soft);
+}
+
+.cast-time-text .icon {
+  margin-top: 0.15em;
+}
+
+.casting-result .cast-time-text {
+  gap: 18px;
+  align-items: center;
+  padding: 12px 20px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--soft) 80%, transparent);
+  border: 1px solid var(--card-edge);
+  border-radius: 12px;
+}
+
+.casting-result .cast-time-text .icon {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  stroke-width: 1.2;
+}
+
+@container result (min-width: 700px) {
+  .cast-time-text > div {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 56px;
+  }
+
+  .cast-time-text p + p {
+    position: relative;
+  }
+
+  .cast-time-text p:nth-child(2)::before {
+    position: absolute;
+    top: 0.35em;
+    left: -28px;
+    height: 0.9em;
+    border-left: 1px solid var(--accent);
+    content: '';
+  }
 }
 
 .methods {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
-  margin-bottom: 28px;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .method {
-  padding: 4px 0;
+  margin-bottom: -1px;
+  padding: 4px 16px;
   color: inherit;
   font: inherit;
   font-size: 1.15rem;
@@ -432,6 +640,8 @@ select.text-field {
 }
 
 .method[aria-pressed='true'] {
+  color: var(--fire);
+  font-weight: 600;
   border-bottom-color: var(--cinnabar);
 }
 
@@ -456,7 +666,7 @@ select.text-field {
   white-space: nowrap;
   background: var(--lacquer);
   border: 1px solid var(--bronze-soft);
-  border-radius: 3px;
+  border-radius: 6px;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%);
@@ -471,22 +681,37 @@ select.text-field {
 
 .line-inputs {
   display: grid;
-  gap: 14px;
-  margin: 24px 0 20px;
+  gap: 10px;
+  margin: 14px 0 22px;
   padding: 0;
   list-style: none;
 }
 
 .line-input {
   display: grid;
-  grid-template-columns: 64px 200px auto;
+  grid-template-columns: 76px 200px auto;
   gap: 8px 16px;
   align-items: center;
-  justify-content: start;
+  justify-content: space-between;
+}
+
+/* The buttons go below the line when the form is too narrow for one row. */
+@container page (max-width: 580px) {
+  .line-input {
+    grid-template-columns: 76px 1fr;
+    justify-content: stretch;
+  }
+
+  .line-controls {
+    grid-column: 1 / -1;
+  }
 }
 
 .line-label {
+  padding: 3px 8px;
   color: var(--ink-soft);
+  background: color-mix(in srgb, var(--soft) 65%, transparent);
+  border-radius: 6px;
 }
 
 .line-bar {
@@ -526,10 +751,17 @@ select.text-field {
   padding: 2px 14px;
   color: inherit;
   font: inherit;
-  background: none;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--soft) 35%, var(--card));
+  border: 1px solid var(--card-edge);
+  border-radius: 8px;
   cursor: pointer;
+}
+
+.plain-button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
 }
 
 .choice:hover:enabled,
@@ -553,13 +785,51 @@ select.text-field {
   border-color: var(--cinnabar);
 }
 
+.casting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.casting-actions .plain-button {
+  min-height: 46px;
+  padding-inline: 18px;
+}
+
+.cast-button {
+  display: inline-flex;
+  flex: 0 1 230px;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 6px 24px;
+  color: var(--seal-text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  background: linear-gradient(var(--cinnabar), var(--cinnabar-deep));
+  border: 1px solid var(--bronze);
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgb(116 18 19 / 0.3);
+  cursor: pointer;
+}
+
+.cast-button:hover:enabled {
+  filter: brightness(1.12);
+}
+
 .choice:disabled,
+.cast-button:disabled,
 .plain-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
 .reading-question {
+  margin-bottom: 14px;
   font-size: 1.35rem;
   line-height: 1.35;
   white-space: pre-line;
@@ -569,8 +839,7 @@ select.text-field {
 .reading {
   display: grid;
   gap: 28px;
-  max-width: 1040px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .reading-side {
@@ -579,13 +848,20 @@ select.text-field {
 }
 
 .reading-arrow {
-  margin-bottom: 20px;
-  color: var(--ink-soft);
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  width: 78px;
+  margin: 0 auto 24px;
+  padding: 7px 0;
+  font-weight: 500;
+  line-height: 1.2;
+  background: linear-gradient(var(--card), var(--soft));
+  border: 1px solid var(--card-edge);
+  border-radius: 24px;
 }
 
-.reading-arrow span {
-  display: inline-block;
+.reading-arrow .icon {
+  color: var(--accent);
   rotate: 90deg;
 }
 
@@ -602,60 +878,140 @@ select.text-field {
   /* Sits between the two figures. */
   .reading-arrow {
     position: absolute;
-    top: 104px;
+    top: 118px;
     left: 0;
+    z-index: 1;
+    margin: 0;
     translate: -50%;
   }
 
-  .reading-arrow span {
-    display: block;
+  .reading-arrow::before,
+  .reading-arrow::after {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 24px;
+    border-top: 3px double var(--card-edge);
+    content: '';
+  }
+
+  .reading-arrow::after {
+    right: auto;
+    left: 100%;
+  }
+
+  .reading-arrow .icon {
     rotate: none;
   }
 
-  .reading-side + .reading-side .line-table {
-    border-left: 1px solid var(--rule);
+  /* The two tables meet to form one card. */
+  .reading-side:not(:only-child):first-child .line-table-scroll {
+    border-right: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .reading-side + .reading-side .line-table-scroll {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 }
 
 .reading-hint {
-  margin-top: 16px;
-}
-
-.reading-hint,
-.hexagram-palace {
+  margin: 16px auto 0;
   color: var(--ink-soft);
-}
-
-.hexagram-card {
   text-align: center;
 }
 
+.hexagram-card {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  justify-items: center;
+  min-height: 304px;
+  align-content: start;
+  text-align: center;
+}
+
+/* Medallion behind the figure. */
+.hexagram-card::before {
+  position: absolute;
+  top: 8px;
+  z-index: -1;
+  width: min(310px, 100%);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    color-mix(in srgb, var(--card) 90%, transparent) 40%,
+    transparent 72%
+  );
+  border: 5px double var(--card-edge);
+  border-radius: 50%;
+  mask: linear-gradient(#000 60%, transparent 96%);
+  content: '';
+}
+
+.cloud {
+  position: absolute;
+  right: calc(50% + 90px);
+  bottom: 14px;
+  z-index: -1;
+  width: 130px;
+  fill: none;
+  stroke: var(--card-edge);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.reading-side + .reading-side .cloud {
+  right: auto;
+  left: calc(50% + 90px);
+  scale: -1 1;
+}
+
 .hexagram-card h2 {
-  margin: 0 0 14px;
-  font-size: 1.35rem;
-  font-weight: 500;
+  min-width: 210px;
+  margin: 0 0 18px;
+  padding: 7px 22px;
+  font-size: 1.3rem;
+  font-weight: 600;
   line-height: 1.3;
+  background: var(--soft);
+  border: 1px solid var(--card-edge);
+  border-radius: 12px;
+  corner-shape: scoop;
 }
 
 .hexagram-card .hexagram-name {
-  color: var(--fire);
+  color: var(--seal-text);
+  background: linear-gradient(var(--cinnabar), var(--cinnabar-deep));
+  border: 1px solid var(--bronze);
+  box-shadow:
+    inset 0 0 0 3px var(--cinnabar-deep),
+    inset 0 0 0 4px color-mix(in srgb, var(--bronze) 70%, transparent);
 }
 
 .hexagram-figure {
   display: grid;
   gap: 10px;
   width: 200px;
-  margin: 0 auto 12px;
+  margin-bottom: 16px;
 }
 
 .hexagram-palace {
-  min-height: 1.55em;
-  margin-inline: auto;
+  min-width: 150px;
+  padding: 4px 20px;
+  background: linear-gradient(var(--card), var(--soft));
+  border: 1px solid var(--card-edge);
+  border-radius: 14px;
 }
 
 .line-table-scroll {
-  margin-top: 16px;
+  margin-top: 14px;
+  padding: 7px 0;
   overflow-x: auto;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 1px solid var(--card-edge);
+  border-radius: 14px;
 }
 
 .line-table {
@@ -669,13 +1025,17 @@ select.text-field {
 
 .line-table th,
 .line-table td {
-  padding: 7px 4px;
+  padding: 8px 4px;
   border-bottom: 1px solid var(--rule);
+}
+
+.line-table tr:last-child td {
+  border-bottom: 0;
 }
 
 .line-table th {
   font-weight: 600;
-  background: color-mix(in srgb, var(--bronze) 22%, transparent);
+  background: var(--soft);
 }
 
 .line-cell .line-bar {
@@ -709,6 +1069,22 @@ select.text-field {
   color: var(--fire);
 }
 
+@container result (max-width: 480px) {
+  .cloud {
+    display: none;
+  }
+
+  .casting-result .cast-time-text {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+
+  .casting-result .cast-time-text .icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 @container result (max-width: 400px) {
   .line-table {
     font-size: 0.74em;
@@ -731,20 +1107,19 @@ select.text-field {
   }
 
   main {
-    padding-block: 32px;
+    padding: 28px 14px 56px;
   }
 
-  .line-input {
-    grid-template-columns: 64px 1fr;
-    justify-content: stretch;
+  .casting-form {
+    padding: 16px 14px;
   }
 
-  .methods {
-    column-gap: 20px;
+  .calendar-choice .choice {
+    min-width: 0;
   }
 
-  .line-controls {
-    grid-column: 1 / -1;
+  .method {
+    padding-inline: 10px;
   }
 
   .choice {

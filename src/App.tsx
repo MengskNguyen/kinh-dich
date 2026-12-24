@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react'
-import Bagua from './components/Bagua'
+import Scenery from './components/Scenery'
 import Sidebar from './components/Sidebar'
 import DienTich from './pages/DienTich'
 import KhoiQuai from './pages/KhoiQuai'
@@ -60,7 +60,7 @@ function App() {
       />
       <div className="backdrop" onClick={closeOnNarrowScreen} />
       <main>
-        <Bagua />
+        <Scenery />
         <header className="page-header">
           <span className="page-han han" lang="zh-Hant" aria-hidden="true">
             {route.han}

@@ -7,6 +7,7 @@ import {
 } from '../lib/lunar'
 import { getCurrentTime, pad, type CastTime } from '../lib/time'
 import CastTimeText from './CastTimeText'
+import Icon from './Icon'
 
 const MIN_YEAR = 1900
 const MAX_YEAR = 2100
@@ -76,7 +77,10 @@ function ReadingDetails({
 
   return (
     <div className="reading-details">
-      <label htmlFor="question">Việc cần hỏi</label>
+      <label className="field-heading" htmlFor="question">
+        <Icon name="feather" />
+        Việc cần hỏi
+      </label>
       <textarea
         id="question"
         className="text-field"
@@ -87,7 +91,10 @@ function ReadingDetails({
       />
 
       <div className="cast-time" role="group" aria-labelledby="cast-time-label">
-        <span id="cast-time-label">Thời gian lập quẻ</span>
+        <span className="field-heading" id="cast-time-label">
+          <Icon name="calendar" />
+          Thời gian lập quẻ
+        </span>
         <div className="calendar-choice">
           <button
             type="button"
@@ -199,10 +206,11 @@ function ReadingDetails({
               onCastTimeChange(getCurrentTime())
             }}
           >
+            <Icon name="clock" />
             Bây giờ
           </button>
         </div>
-        <CastTimeText castTime={castTime} />
+        <CastTimeText castTime={castTime} icon="calendar" />
       </div>
     </div>
   )

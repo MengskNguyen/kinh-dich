@@ -1,5 +1,6 @@
 import type { Hexagram } from '../lib/hexagram'
 import LineGlyph from './LineGlyph'
+import { Cloud } from './Scenery'
 
 type HexagramCardProps = {
   /** Shown in place of the name while the figure is blank. */
@@ -12,6 +13,7 @@ const blankLines = Array.from({ length: 6 }, () => null)
 function HexagramCard({ title, hexagram }: HexagramCardProps) {
   return (
     <div className="hexagram-card">
+      <Cloud />
       <h2 className={hexagram ? 'hexagram-name' : undefined}>
         {hexagram?.name ?? title}
       </h2>
@@ -20,10 +22,12 @@ function HexagramCard({ title, hexagram }: HexagramCardProps) {
           .map((line, index) => <LineGlyph key={index} line={line} />)
           .reverse()}
       </div>
-      <p className="hexagram-palace">
-        {hexagram && `Họ ${hexagram.palace.name}`}
-        {hexagram?.pattern && ` (${hexagram.pattern})`}
-      </p>
+      {hexagram && (
+        <p className="hexagram-palace">
+          Họ {hexagram.palace.name}
+          {hexagram.pattern && ` (${hexagram.pattern})`}
+        </p>
+      )}
     </div>
   )
 }

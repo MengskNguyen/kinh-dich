@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import CastTimeText from '../components/CastTimeText'
 import HexagramCard from '../components/HexagramCard'
+import Icon from '../components/Icon'
 import LineInput from '../components/LineInput'
 import LineTable from '../components/LineTable'
 import MethodPicker from '../components/MethodPicker'
@@ -16,8 +17,12 @@ function KhoiQuai() {
   const [question, setQuestion] = useState('')
   const [castTime, setCastTime] = useState(getCurrentTime)
   const [lines, setLines] = useState(blankLines)
+  // Set by the cast button; later changes then update the reading directly.
+  const [isCast, setIsCast] = useState(false)
+  const resultRef = useRef<HTMLElement>(null)
   const filled = lines.filter((line) => line !== null)
-  const reading = filled.length === lines.length ? getReading(filled) : null
+  const isComplete = filled.length === lines.length
+  const reading = isCast && isComplete ? getReading(filled) : null
   const spirits = getSpirits(getDayStem(castTime))
   const emptyBranches = getEmptyBranches(castTime)
 
@@ -25,9 +30,25 @@ function KhoiQuai() {
     setLines(lines.map((current, i) => (i === index ? line : current)))
   }
 
+  function cast() {
+    setIsCast(true)
+    // In the one-column layout the result sits below the form, out of sight.
+    requestAnimationFrame(() => {
+      const result = resultRef.current
+      if (result && result.getBoundingClientRect().top > innerHeight / 2) {
+        result.scrollIntoView()
+      }
+    })
+  }
+
+  function clear() {
+    setLines(blankLines)
+    setIsCast(false)
+  }
+
   return (
     <div className="casting">
-      <div>
+      <div className="casting-form">
         <ReadingDetails
           question={question}
           castTime={castTime}
@@ -50,27 +71,45 @@ function KhoiQuai() {
             ))
             .reverse()}
         </ol>
-        <button
-          type="button"
-          className="plain-button"
-          disabled={filled.length === 0}
-          onClick={() => setLines(blankLines)}
-        >
-          Xóa hết
-        </button>
+        <div className="casting-actions">
+          <button
+            type="button"
+            className="plain-button"
+            disabled={filled.length === 0}
+            onClick={clear}
+          >
+            <Icon name="reset" />
+            Xóa hết
+          </button>
+          <button
+            type="button"
+            className="cast-button"
+            disabled={!isComplete}
+            onClick={cast}
+          >
+            Khởi quẻ
+            <Icon name="arrow" />
+          </button>
+        </div>
       </div>
 
-      <section className="casting-result" aria-label="Kết quả">
+      <section
+        ref={resultRef}
+        className="casting-result"
+        aria-label="Kết quả"
+      >
         <div className="casting-result-content">
           {question.trim() && (
             <p className="reading-question">{question.trim()}</p>
           )}
-          <CastTimeText castTime={castTime} />
+          <CastTimeText castTime={castTime} icon="book" />
 
           <div aria-live="polite">
             {!reading && (
               <p className="reading-hint">
-                Còn {lines.length - filled.length} hào chưa chọn.
+                {isComplete
+                  ? 'Đã đủ 6 hào, bấm Khởi quẻ để xem kết quả.'
+                  : `Còn ${lines.length - filled.length} hào chưa chọn.`}
               </p>
             )}
             <div className="reading">
@@ -92,7 +131,8 @@ function KhoiQuai() {
               {(!reading || reading.changed) && (
                 <section className="reading-side" aria-label="Quẻ biến">
                   <p className="reading-arrow">
-                    Biến <span aria-hidden="true">→</span>
+                    Biến
+                    <Icon name="arrow" />
                   </p>
                   <HexagramCard
                     title="Quẻ biến"

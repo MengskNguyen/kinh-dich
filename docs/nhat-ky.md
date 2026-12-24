@@ -123,6 +123,20 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Chia cột nhập và cột kết quả khi vùng nội dung từ 1436px (trước là 1300px).
 - Chưa có câu đề của từng quẻ (như "Hổ lạc hãm khanh"), cần nguồn dữ liệu.
 
+### 13:52 – Giao diện mới theo hình mẫu
+
+- Nền trang có núi, mặt trời, dải lụa và cành mai, thay cho hình bát quái. Tranh vẽ bằng SVG trong `src/components/Scenery.tsx`, có thể thay bằng file tranh sau.
+- Menu nền đỏ nâu, mục đang chọn là nút đỏ, có nét núi ở phía dưới.
+- Khởi Quái: phần nhập nằm trong một thẻ, tên quẻ trên biển đỏ, hình quẻ trong vòng tròn, hai bảng gộp thành một thẻ.
+- Thêm nút "Khởi quẻ": chỉ bấm được khi đủ 6 hào, bấm rồi mới hiện quẻ. Sau đó sửa hào hay thời gian thì kết quả tự cập nhật; "Xóa hết" ẩn kết quả.
+- Khi kết quả nằm dưới phần nhập, bấm "Khởi quẻ" sẽ cuộn tới kết quả.
+- Hai cột khi vùng nội dung từ 1440px. Khi vùng nội dung hẹp, nút Âm/Dương/Động xuống dưới vạch hào.
+
+### 13:58 – Tranh nền sắc nét hơn
+
+- Núi, dải gió, cành mai và nét núi ở menu được đồ lại từ hình mẫu thành nét vector, nằm trong `src/assets/scenery/`. Thay cho tranh tự vẽ trước đó.
+- Núi, dải gió và nét núi ở menu lấy màu từ CSS nên đổi theo nền sáng/tối. Cành mai có màu sẵn trong file.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |
