@@ -234,6 +234,12 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Mũi tên từ hành của hào động ghi thêm "Xung" khi hào đó xung một hào của hành kia.
 - Ám động vẫn chỉ xét nhật xung.
 
+### 07:43 – Ẩn Vòng Trường Sinh, chú giải dùng nút +/−
+
+- Sau khi khởi quẻ, có nút `−`/`+` cạnh tiêu đề Vòng Trường Sinh để ẩn hiện sơ đồ 12 chi và bảng 12 giai đoạn. Khi ẩn, sơ đồ dòng chảy dùng hết chiều ngang. Lựa chọn được nhớ trong `localStorage`.
+- Chú giải của sơ đồ dòng chảy cũng dùng nút `−`/`+` cạnh tiêu đề.
+- Nút ẩn cả khung ở góc phải đổi tên thành "Ẩn bảng công cụ".
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |

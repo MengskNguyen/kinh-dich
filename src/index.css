@@ -1244,8 +1244,25 @@ select.text-field option {
   margin-bottom: 14px;
 }
 
+.life-body.is-folded,
+.is-folded .life-stages-header {
+  margin-bottom: 0;
+}
+
+/* Shows or hides what is under a heading. */
+.fold-button {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+}
+
+.fold-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
 @container tool (min-width: 800px) {
-  .life-body:has(.element-flow) {
+  .life-body:has(.element-flow):not(.is-folded) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 386px;
     gap: 28px;
@@ -1476,11 +1493,23 @@ select.text-field option {
   text-align: center;
 }
 
+.flow-key-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.flow-key-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
 .flow-key {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 6px 18px;
-  margin: 0 0 12px;
+  margin: 8px 0 0;
   padding: 12px 14px;
   font-size: 0.9rem;
   line-height: 1.3;
@@ -1522,6 +1551,9 @@ select.text-field option {
 }
 
 .life-stages-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
   margin-bottom: 16px;
 }
 

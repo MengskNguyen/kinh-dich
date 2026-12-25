@@ -20,6 +20,7 @@ import {
   lineLabels,
   type Flow,
 } from '../lib/relations'
+import Icon from './Icon'
 
 const KEY_STORAGE_KEY = 'flow-key-hidden'
 
@@ -765,10 +766,24 @@ function ElementFlow({
           : renderSelected(selected)}
       </p>
 
+      <div className="flow-key-header">
+        <h3 id="flow-key-title">Chú giải</h3>
+        <button
+          type="button"
+          className="plain-button fold-button"
+          aria-label={isKeyHidden ? 'Hiện chú giải' : 'Ẩn chú giải'}
+          title={isKeyHidden ? 'Hiện chú giải' : 'Ẩn chú giải'}
+          aria-expanded={!isKeyHidden}
+          aria-controls="flow-key"
+          onClick={toggleKey}
+        >
+          <Icon name={isKeyHidden ? 'plus' : 'minus'} />
+        </button>
+      </div>
       <ul
         id="flow-key"
         className="flow-key"
-        aria-label="Chú giải"
+        aria-labelledby="flow-key-title"
         hidden={isKeyHidden}
       >
         {keyItems.map(({ sample, text }) => (
@@ -778,15 +793,6 @@ function ElementFlow({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="plain-button life-table-toggle"
-        aria-expanded={!isKeyHidden}
-        aria-controls="flow-key"
-        onClick={toggleKey}
-      >
-        {isKeyHidden ? 'Hiện chú giải' : 'Ẩn chú giải'}
-      </button>
     </section>
   )
 }
