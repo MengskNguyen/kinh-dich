@@ -18,6 +18,7 @@ import {
   getRelation,
   isStirred,
   lineLabels,
+  trines,
   type Flow,
 } from '../lib/relations'
 import Icon from './Icon'
@@ -40,6 +41,22 @@ type Clash = { name: string; isLine: boolean }
 
 const describeClash = (clashes: Clash[]) =>
   `${clashes.map(({ name, isLine }) => (isLine ? `${name} động` : name)).join(', ')} xung`
+
+const bondNames = {
+  pair: 'Nhị hợp',
+  trine: 'Tam hợp',
+  punish: 'Hình',
+} as const
+type BondKind = keyof typeof bondNames
+const bondKinds = Object.keys(bondNames) as BondKind[]
+
+/** Lines that combine with or punish each other, the month or the day. */
+type Bond = {
+  kind: BondKind
+  text: string
+  /** The lines in it, with what each one calls the other side. */
+  lines: { index: number; other: string }[]
+}
 
 type Toggle = Flow | SourceId
 
@@ -376,6 +393,113 @@ function ElementFlow({
     )
   }
 
+  /** Like clashes, still lines do not form these by themselves. */
+  function getBonds(): Bond[] {
+    const bonds: Bond[] = []
+    const lines = primary.notes.map(({ branch }, index) => {
+      const { moving } = primary.lines[index]
+      const name = lineLabels[index]
+      return {
+        index,
+        branch,
+        moving,
+        name: moving ? `${name} động` : name,
+        text: `${name} ${branch}${moving ? ' (động)' : ''}`,
+      }
+    })
+    const sources = sourceIds.map((source) => ({
+      index: null,
+      name: sourceNames[source] as string,
+      branch: sourceBranches[source],
+      text: `${sourceNames[source]} ${sourceBranches[source]}`,
+    }))
+
+    for (const line of lines) {
+      const changedBranch = line.moving && changed?.notes[line.index].branch
+      const others = [
+        ...sources,
+        ...(changedBranch
+          ? [
+              {
+                index: null,
+                name: 'hào biến',
+                branch: changedBranch,
+                text: `biến ${changedBranch}`,
+              },
+            ]
+          : []),
+        ...lines.filter(
+          (other) => other.index > line.index && (line.moving || other.moving),
+        ),
+      ]
+      for (const other of others) {
+        const relations = getRelation(line.branch, other.branch).branch
+        const isSelf = relations.includes('Tự hình')
+        const kinds = [
+          relations.includes('Nhị hợp') && 'pair',
+          (isSelf || relations.includes('Hình')) && 'punish',
+        ] as const
+        for (const kind of kinds) {
+          if (!kind) continue
+          bonds.push({
+            kind,
+            text: `${line.text} – ${other.text}${isSelf ? ', tự hình' : ''}`,
+            lines: [
+              { index: line.index, other: other.name },
+              ...(other.index === null
+                ? []
+                : [{ index: other.index, other: line.name }]),
+            ],
+          })
+        }
+      }
+    }
+
+    for (const { element, branches } of trines) {
+      const members = lines.filter(({ branch }) => branches.includes(branch))
+      const groups = branches.map((branch) =>
+        [...sources, ...members].filter((item) => item.branch === branch),
+      )
+      if (
+        !members.some(({ moving }) => moving) ||
+        groups.some((group) => group.length === 0)
+      ) {
+        continue
+      }
+      const parts = groups.map((group) =>
+        group.map(({ text }) => text).join(', '),
+      )
+      bonds.push({
+        kind: 'trine',
+        text: `${element} cục: ${parts.join(' – ')}`,
+        lines: members.map(({ index }) => ({ index, other: `${element} cục` })),
+      })
+    }
+    return bonds
+  }
+
+  const bonds = getBonds()
+  const shownBonds = bonds.filter(
+    ({ lines }) =>
+      selected === null || lines.some(({ index }) => index === selected),
+  )
+
+  /** For the tip of a line, such as "hợp với Nguyệt, Tứ động". */
+  function describeBonds(index: number) {
+    const getOthers = (kind: BondKind) =>
+      bonds
+        .filter((bond) => bond.kind === kind)
+        .flatMap(({ lines }) => lines.filter((line) => line.index === index))
+        .map(({ other }) => other)
+        .join(', ')
+    const [pair, trine, punish] = bondKinds.map(getOthers)
+    return [
+      pair && `hợp với ${pair}`,
+      trine && `tam hợp ${trine}`,
+      punish && `hình với ${punish}`,
+    ]
+  }
+
   function getChangeEffect(index: number) {
     const branch = changed?.notes[index].branch
     return branch && primary.lines[index].moving
@@ -408,8 +532,10 @@ function ElementFlow({
       effect && flowNames[effect],
       isLineStirred(index) && 'Ám động',
       clashes.length > 0 && describeClash(clashes),
+      ...describeBonds(index),
     ].filter(Boolean)
-    if (parts.length > 0) tipTexts.set(`line${index}`, parts.join('; '))
+    const text = parts.join('; ')
+    if (text) tipTexts.set(`line${index}`, text[0].toUpperCase() + text.slice(1))
   })
   const tipText = tip && tipTexts.get(tip.id)
 
@@ -582,21 +708,37 @@ function ElementFlow({
     )
   }
 
-  function describe(label: string, branch: Branch, other: Branch) {
+  function describe(
+    label: string,
+    branch: Branch,
+    other: Branch,
+    isInTrine: boolean,
+  ) {
     const relation = getRelation(branch, other)
-    const parts = [relation.element, ...relation.branch, relation.stage]
+    const parts = [
+      relation.element,
+      ...relation.branch.map((name) =>
+        name === 'Tam hợp' && !isInTrine ? 'Bán tam hợp' : name,
+      ),
+      relation.stage,
+    ]
     return `${label} ${other}: ${parts.filter(Boolean).join(', ')}`
   }
 
   function renderSelected(index: number) {
     const { branch, element } = primary.notes[index]
+    const isInTrine = bonds.some(
+      ({ kind, lines }) =>
+        kind === 'trine' && lines.some((line) => line.index === index),
+    )
     const parts = [
       ...(isLineStirred(index) ? ['Ám động'] : []),
-      describe('Nguyệt', branch, monthBranch),
-      describe('Nhật', branch, dayBranch),
-      // A changed line only acts on the moving line it comes from.
+      describe('Nguyệt', branch, monthBranch, isInTrine),
+      describe('Nhật', branch, dayBranch, isInTrine),
+      // A changed line only acts on the moving line it comes from, and takes no
+      // part in a trine.
       ...(changed && primary.lines[index].moving
-        ? [describe('Hào biến', branch, changed.notes[index].branch)]
+        ? [describe('Hào biến', branch, changed.notes[index].branch, false)]
         : []),
     ]
     return (
@@ -765,6 +907,33 @@ function ElementFlow({
           ? 'Bấm vào một hào để xem riêng dòng của hào đó.'
           : renderSelected(selected)}
       </p>
+
+      <div className="flow-bonds">
+        <h3>Hợp – Hình</h3>
+        {shownBonds.length === 0 ? (
+          <p>
+            {selected === null
+              ? 'Quẻ này không có hợp, hình.'
+              : 'Hào này không có hợp, hình.'}
+          </p>
+        ) : (
+          <dl>
+            {bondKinds.map((kind) => {
+              const items = shownBonds.filter((bond) => bond.kind === kind)
+              return (
+                items.length > 0 && (
+                  <div key={kind} data-relation={kind}>
+                    <dt>{bondNames[kind]}</dt>
+                    {items.map(({ text }) => (
+                      <dd key={text}>{text}</dd>
+                    ))}
+                  </div>
+                )
+              )
+            })}
+          </dl>
+        )}
+      </div>
 
       <div className="flow-key-header">
         <h3 id="flow-key-title">Chú giải</h3>

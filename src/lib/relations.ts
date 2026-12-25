@@ -76,6 +76,17 @@ export function isStirred(line: Branch, month: Branch, day: Branch) {
   )
 }
 
+// Thổ shares its stages with Thủy, so it has no trine of its own.
+const trineElements: Element[] = ['Mộc', 'Hỏa', 'Kim', 'Thủy']
+
+/** The three branches that gather into an element (tam hợp cục). */
+export const trines = trineElements.map((element) => ({
+  element,
+  branches: (['Trường Sinh', 'Đế Vượng', 'Mộ'] as const).map((stage) =>
+    getStageBranch(element, stage),
+  ),
+}))
+
 /** How another branch relates to the branch of a line. */
 export function getRelation(line: Branch, other: Branch) {
   const element = branchElements[line]

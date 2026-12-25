@@ -1463,6 +1463,7 @@ select.text-field option {
   position: absolute;
   z-index: 1;
   width: max-content;
+  max-width: min(100%, 300px);
   padding: 4px 12px;
   color: var(--seal-text);
   font-size: 0.9rem;
@@ -1491,6 +1492,46 @@ select.text-field option {
   margin: 0 auto 14px;
   font-size: 0.95rem;
   text-align: center;
+}
+
+.flow-bonds {
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.flow-bonds h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.flow-bonds :is(p, dl, dd) {
+  margin: 0;
+}
+
+.flow-bonds dl {
+  display: grid;
+  gap: 8px;
+}
+
+.flow-bonds dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.flow-bonds dt {
+  min-width: 70px;
+  color: var(--relation);
+  font-weight: 600;
+}
+
+.flow-bonds dd {
+  padding: 1px 10px;
+  border: 1px solid var(--card-edge);
+  border-radius: 6px;
 }
 
 .flow-key-header {

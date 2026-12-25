@@ -240,6 +240,14 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Chú giải của sơ đồ dòng chảy cũng dùng nút `−`/`+` cạnh tiêu đề.
 - Nút ẩn cả khung ở góc phải đổi tên thành "Ẩn bảng công cụ".
 
+### 14:50 – Hợp và hình trong dòng chảy sinh khắc
+
+- Dưới sơ đồ có thêm danh sách "Hợp – Hình" gồm nhị hợp, tam hợp và hình. Chọn một hào thì chỉ còn các mục của hào đó.
+- Trỏ vào hào thì khung giải thích ghi thêm hợp, hình với bên nào.
+- Nhị hợp và hình cần một bên là nguyệt, nhật hoặc hào động; hai hào tĩnh không ghi. Hào biến chỉ xét với hào động sinh ra nó. Tự hình ghi trong mục hình.
+- Tam hợp cần đủ ba chi từ các hào, nguyệt, nhật, và có ít nhất một hào động. Hào biến không tham gia lập cục.
+- Khi chọn một hào, dòng ghi chú ghi "Bán tam hợp" nếu hào cùng cục với nguyệt, nhật hoặc hào biến nhưng chưa thành cục.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |
