@@ -27,6 +27,15 @@ export const punishCircles: Branch[][] = [
 ]
 export const punishPair: Branch[] = ['Tý', 'Mão']
 
+/** How an element acts on another one. */
+export type Flow = 'support' | 'generate' | 'control'
+
+/** Null when it is the other element that acts on this one. */
+export function getFlow(from: Element, to: Element): Flow | null {
+  const steps = elements.indexOf(to) - elements.indexOf(from)
+  return (['support', 'generate', 'control'] as const)[(steps + 5) % 5] ?? null
+}
+
 // By how many steps the other element is after the line's one.
 const elementRelations = [
   'Cùng hành',
@@ -52,6 +61,19 @@ function getBranchRelations(a: Branch, b: Branch) {
     found.push('Hình')
   }
   return found
+}
+
+/**
+ * Whether the day stirs a still line into acting (ám động): it clashes with a
+ * line that the month makes strong. A weak one is only broken by the clash.
+ */
+export function isStirred(line: Branch, month: Branch, day: Branch) {
+  const flow = getFlow(branchElements[month], branchElements[line])
+  return (
+    (flow === 'generate' || flow === 'support') &&
+    !getBranchRelations(line, month).includes('Xung') &&
+    getBranchRelations(line, day).includes('Xung')
+  )
 }
 
 /** How another branch relates to the branch of a line. */

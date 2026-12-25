@@ -277,7 +277,7 @@ type LifeStagesProps = {
   present?: Branch[]
   /** The branch of the selected line. */
   pinned?: Branch | null
-  /** Shown beside the diagram, or below it when there is no room. */
+  /** Shown beside the diagram, or above it when there is no room. */
   children?: ReactNode
 }
 
@@ -337,35 +337,35 @@ function LifeStages({
       className="life-stages"
       aria-labelledby="life-stages-title"
     >
-      <header className="life-stages-header">
-        <h2 id="life-stages-title">Vòng Trường Sinh</h2>
-        <div className="form-tools">
-          <button
-            ref={formButtonRef}
-            type="button"
-            className="plain-button icon-button"
-            aria-label="Về bảng lập quẻ"
-            title="Về bảng lập quẻ"
-            onClick={onShowForm}
-          >
-            <Icon name="feather" />
-          </button>
-          {onHide && (
-            <button
-              type="button"
-              className="plain-button icon-button"
-              aria-label="Ẩn Vòng Trường Sinh"
-              title="Ẩn Vòng Trường Sinh"
-              onClick={onHide}
-            >
-              <Icon name="panel-hide" />
-            </button>
-          )}
-        </div>
-      </header>
-
       <div className="life-body">
+        {children}
         <div>
+          <header className="life-stages-header">
+            <h2 id="life-stages-title">Vòng Trường Sinh</h2>
+            <div className="form-tools">
+              <button
+                ref={formButtonRef}
+                type="button"
+                className="plain-button icon-button"
+                aria-label="Về bảng lập quẻ"
+                title="Về bảng lập quẻ"
+                onClick={onShowForm}
+              >
+                <Icon name="feather" />
+              </button>
+              {onHide && (
+                <button
+                  type="button"
+                  className="plain-button icon-button"
+                  aria-label="Ẩn Vòng Trường Sinh"
+                  title="Ẩn Vòng Trường Sinh"
+                  onClick={onHide}
+                >
+                  <Icon name="panel-hide" />
+                </button>
+              )}
+            </div>
+          </header>
           <div
             className="life-diagram"
             role="group"
@@ -448,7 +448,6 @@ function LifeStages({
             ))}
           </div>
         </div>
-        {children}
       </div>
 
       <button

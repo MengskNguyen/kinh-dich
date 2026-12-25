@@ -186,6 +186,48 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 
 - Khi đã khởi quẻ, sơ đồ Vòng Trường Sinh làm mờ các chi không có trong 6 hào quẻ chủ và các mũi tên nối tới chúng. Chưa khởi quẻ thì vẫn làm mờ các chi không liên quan tới ô đang trỏ.
 
+## 2026-12-25
+
+### 07:00 – Sơ đồ dòng chảy sinh khắc
+
+- Bỏ bảng quan hệ của từng hào, thay bằng sơ đồ vòng ngũ hành hiện ngay khi khởi quẻ. Các hào nằm trong ô của hành mình, mỗi ô ghi kèm lục thân.
+- Vòng ngoài là tương sinh, các đường bên trong là tương khắc. Mũi tên đi ra từ hào động thì đậm và chảy, giữa các hào tĩnh thì mờ.
+- Hành không có hào vẽ nét đứt, kèm phục thần; dòng sinh qua đó thành đường chấm.
+- Nguyệt và Nhật là hai nút phía trên vòng, mũi tên nét đứt chỉ sinh, khắc hoặc phù (cùng hành) tới các hành có hào.
+- Hào biến ghi cạnh hào động: `←` là có tác động (màu theo sinh, khắc, phù), `–` là không.
+- Bấm một hào ở sơ đồ hoặc ở bảng quẻ chủ để chỉ làm nổi dòng của hào đó; dưới sơ đồ ghi quan hệ với nguyệt, nhật và hào biến. Bật tắt được Nguyệt, Nhật, Sinh, Khắc, Phù.
+- Sơ đồ nằm trong `src/components/ElementFlow.tsx`.
+
+### 07:07 – Chú giải cho sơ đồ
+
+- Thêm chú giải dưới sơ đồ dòng chảy: các loại nét mũi tên, ô hành vắng mặt, hào động và hào biến. Ẩn được, và nhớ lựa chọn trong `localStorage`.
+
+### 07:11 – Con dấu Đ cho hào động
+
+- Chữ hào động không còn màu đỏ vì trùng với hành Hỏa. Trên sơ đồ, hào động có con dấu Đ đỏ chu sa và chữ đậm; ở bảng quẻ chủ và quẻ biến, hàng hào động chỉ in đậm.
+- Với hào biến, chỉ dấu `←` mang màu sinh, khắc, phù.
+
+### 07:15 – Giải thích khi trỏ vào mũi tên
+
+- Trỏ hoặc chạm vào một mũi tên của sơ đồ dòng chảy thì mũi tên sáng lên và hiện khung giải thích: hành nào sinh, khắc hay phù hành nào, lục thân, và hào động hay hào tĩnh. Chạm ra ngoài để ẩn.
+- Hào biến dùng cùng kiểu khung này thay cho khung mặc định của trình duyệt.
+
+### 07:19 – Rút gọn khung giải thích
+
+- Khung khi trỏ vào mũi tên chỉ còn tên quan hệ: Sinh, Khắc, Phù; dòng sinh bị đứt ghi "Sinh (đứt)".
+- Mũi tên từ nguyệt, nhật ghi thêm "Hợp" khi nhị hợp với một hào của hành đó, hoặc với hào đang chọn.
+
+### 07:23 – Hiện xung trên sơ đồ dòng chảy
+
+- Hào bị nguyệt hoặc nhật xung có ký hiệu tia chớp trên dòng của hào, kèm tên Nguyệt hay Nhật nếu đủ chỗ; trỏ vào dòng để xem bên nào xung. Ký hiệu hiện cả khi hào khắc ngược lại nguyệt, nhật nên không có mũi tên.
+- Khung của mũi tên từ nguyệt, nhật ghi thêm "Xung".
+
+### 07:35 – Ám động
+
+- Hào tĩnh vượng tướng (nguyệt sinh hoặc cùng hành, và không bị nguyệt xung) mà bị nhật xung thì là ám động. Hào tĩnh hưu tù bị nhật xung vẫn chỉ có ký hiệu xung.
+- Trên sơ đồ, hào ám động có con dấu Đ rỗng, và mũi tên đi ra từ hào đó đậm như của hào động.
+- Phần xét nằm ở `isStirred` trong `src/lib/relations.ts`.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |

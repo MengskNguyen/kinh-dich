@@ -1,10 +1,10 @@
 import { useRef, useState, type RefObject } from 'react'
 import CastTimeText from '../components/CastTimeText'
+import ElementFlow from '../components/ElementFlow'
 import HexagramCard from '../components/HexagramCard'
 import Icon from '../components/Icon'
 import LifeStages from '../components/LifeStages'
 import LineInput from '../components/LineInput'
-import LineRelations from '../components/LineRelations'
 import LineTable from '../components/LineTable'
 import MethodPicker from '../components/MethodPicker'
 import QuickInput from '../components/QuickInput'
@@ -31,14 +31,14 @@ function KhoiQuai() {
   const [isFormHidden, setIsFormHidden] = useState(false)
   // The tool takes the place of the form.
   const [isToolOpen, setIsToolOpen] = useState(false)
-  // The line of the primary hexagram whose relations the tool lists.
+  // The line of the primary hexagram whose relations the tool shows.
   const [selectedLine, setSelectedLine] = useState<number | null>(null)
   const formRef = useRef<HTMLDivElement>(null)
   const resultRef = useRef<HTMLElement>(null)
   const hideButtonRef = useRef<HTMLButtonElement>(null)
   const showButtonRef = useRef<HTMLButtonElement>(null)
   const toolRef = useRef<HTMLElement>(null)
-  const relationsRef = useRef<HTMLElement>(null)
+  const flowRef = useRef<HTMLElement>(null)
   const toolFormButtonRef = useRef<HTMLButtonElement>(null)
   const formToolButtonRef = useRef<HTMLButtonElement>(null)
   const filled = lines.filter((line) => line !== null)
@@ -80,12 +80,12 @@ function KhoiQuai() {
     setSelectedLine(index)
     setIsToolOpen(true)
     requestAnimationFrame(() => {
-      const table = relationsRef.current
-      if (!table) return
-      const { top, bottom } = table.getBoundingClientRect()
+      const flow = flowRef.current
+      if (!flow) return
+      const { top, bottom } = flow.getBoundingClientRect()
       const middle = (top + bottom) / 2
       if (middle < 0 || middle > innerHeight) {
-        table.scrollIntoView({ block: 'nearest' })
+        flow.scrollIntoView({ block: 'nearest' })
       }
     })
   }
@@ -222,13 +222,14 @@ function KhoiQuai() {
               : null
           }
         >
-          {reading && selectedLine !== null && (
-            <LineRelations
-              ref={relationsRef}
+          {reading && (
+            <ElementFlow
+              ref={flowRef}
               reading={reading}
-              index={selectedLine}
               dayBranch={getDayBranch(castTime)}
               monthBranch={getMonthBranch(castTime)}
+              selected={selectedLine}
+              onSelect={selectLine}
             />
           )}
         </LifeStages>

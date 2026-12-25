@@ -1153,7 +1153,7 @@ select.text-field option {
 }
 
 .line-table .is-moving td:not(.line-element) {
-  color: var(--fire);
+  font-weight: 600;
 }
 
 @container result (max-width: 480px) {
@@ -1245,35 +1245,280 @@ select.text-field option {
 }
 
 @container tool (min-width: 800px) {
-  .life-body:has(.line-relations) {
+  .life-body:has(.element-flow) {
     display: grid;
-    grid-template-columns: 386px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 386px;
     gap: 28px;
     align-items: start;
   }
 
   /* Keeps the legend on one line under the narrower diagram. */
-  .life-body:has(.line-relations) .life-legend {
+  .life-body:has(.element-flow) .life-legend {
     gap: 0;
   }
 }
 
-.line-relations {
+/* Dòng chảy sinh khắc */
+
+.element-flow {
+  --generate: var(--pair);
+  --control: var(--clash);
+  margin-bottom: 26px;
   scroll-margin-block: 16px;
 }
 
-.line-relations h3 {
-  margin: 0;
-  font-size: 1.1rem;
+.element-flow h2 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
   font-weight: 600;
 }
 
-.line-relations .life-table {
-  white-space: normal;
+.element-flow [data-flow] {
+  --relation: var(--ink-soft);
 }
 
-.line-relations .is-moving :is(th, td):not([data-element]) {
-  color: var(--fire);
+.element-flow [data-flow='generate'] {
+  --relation: var(--generate);
+}
+
+.element-flow [data-flow='control'] {
+  --relation: var(--control);
+}
+
+.flow-diagram {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto 10px;
+}
+
+.flow-diagram text {
+  fill: var(--ink);
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+.flow-diagram marker {
+  fill: var(--relation);
+}
+
+.flow-box {
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.flow-node.is-source .flow-box {
+  fill: color-mix(in srgb, currentColor 12%, var(--card));
+}
+
+.flow-node.is-selected .flow-box {
+  stroke-width: 3;
+}
+
+.flow-node.is-missing .flow-box {
+  stroke-dasharray: 4 4;
+}
+
+.flow-diagram .flow-name {
+  fill: currentColor;
+  font-weight: 600;
+}
+
+.flow-diagram .flow-hidden {
+  fill: var(--ink-soft);
+  font-style: italic;
+}
+
+.flow-line {
+  cursor: pointer;
+}
+
+.flow-line rect {
+  fill: transparent;
+}
+
+.flow-line:hover rect,
+.flow-line.is-selected rect {
+  fill: var(--soft);
+}
+
+.flow-diagram .flow-line:is(.is-moving, .is-stirred) text {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.flow-diagram .flow-changed {
+  font-weight: 400;
+}
+
+.flow-diagram .flow-line.is-tight text {
+  font-size: 12.5px;
+}
+
+/* Not red either, for the same reason as the seal below. */
+.flow-bolt {
+  fill: var(--ink);
+}
+
+.flow-diagram .flow-line .flow-clash {
+  font-size: 12px;
+  text-anchor: start;
+}
+
+/* A seal instead of red text, which would read as Hỏa. */
+.flow-seal circle {
+  fill: var(--cinnabar);
+}
+
+.flow-seal text,
+.flow-diagram .flow-line .flow-seal text {
+  fill: var(--seal-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.flow-seal.is-hollow circle {
+  fill: var(--card);
+  stroke: var(--cinnabar);
+  stroke-width: 1.5;
+}
+
+.flow-seal.is-hollow text,
+.flow-diagram .flow-line .flow-seal.is-hollow text {
+  fill: var(--ink);
+}
+
+.flow-arrow {
+  fill: none;
+  stroke: var(--relation);
+  stroke-width: 1.75;
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.flow-arrow.is-broken {
+  stroke: var(--ink-soft);
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.flow-arrow.is-source {
+  stroke-dasharray: 6 4;
+  opacity: 0.8;
+}
+
+.flow-arrow.is-active {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.flow-arrow.is-dimmed {
+  opacity: 0.12;
+}
+
+.flow-arrow.is-pointed {
+  opacity: 1;
+}
+
+.flow-arrow.is-pointed:not(.is-active) {
+  stroke-width: 2.75;
+}
+
+.flow-arrow.has-tip {
+  cursor: help;
+}
+
+/* A wider area to point at. */
+.flow-hit {
+  stroke: transparent;
+  stroke-width: 14;
+  stroke-dasharray: none;
+  pointer-events: stroke;
+}
+
+.flow-frame {
+  position: relative;
+}
+
+.flow-tip {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  padding: 4px 12px;
+  color: var(--seal-text);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  background: var(--lacquer);
+  border: 1px solid var(--bronze-soft);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* Light dashes that run along the arrow. */
+.flow-current {
+  stroke: var(--card);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 13;
+  animation: flow-current 1.2s linear infinite;
+}
+
+@keyframes flow-current {
+  from {
+    stroke-dashoffset: 18;
+  }
+}
+
+.flow-note {
+  margin: 0 auto 14px;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.flow-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 6px 18px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  list-style: none;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+}
+
+.flow-key[hidden] {
+  display: none;
+}
+
+.flow-key li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.flow-sample {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.flow-sample svg {
+  display: block;
+  width: 50px;
+  margin-inline: auto;
+}
+
+.flow-moving {
+  font-weight: 600;
+}
+
+.flow-effect {
+  color: var(--relation, var(--ink-soft));
+  fill: var(--relation, var(--ink-soft));
+  font-weight: 600;
 }
 
 .life-stages-header {
@@ -1378,7 +1623,7 @@ select.text-field option {
   stroke-dasharray: 5 4;
 }
 
-.life-legend {
+:is(.life-legend, .flow-legend) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -1387,7 +1632,7 @@ select.text-field option {
   font-size: 0.85rem;
 }
 
-.life-legend button {
+:is(.life-legend, .flow-legend) button {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -1401,22 +1646,23 @@ select.text-field option {
   cursor: pointer;
 }
 
-.life-legend button:hover {
+:is(.life-legend, .flow-legend) button:hover {
   background: var(--soft);
 }
 
-.life-legend [aria-pressed='false'] {
+:is(.life-legend, .flow-legend) [aria-pressed='false'] {
   text-decoration: line-through;
   opacity: 0.55;
 }
 
-.life-legend button::before {
+:is(.life-legend, .flow-legend) button::before {
   width: 22px;
   border-top: 2px solid var(--relation);
   content: '';
 }
 
-.life-legend [data-relation='punish']::before {
+.life-legend [data-relation='punish']::before,
+.flow-legend :is([data-flow='month'], [data-flow='day'])::before {
   border-top-style: dashed;
 }
 
@@ -1493,6 +1739,12 @@ select.text-field option {
 }
 
 @container page (max-width: 480px) {
+  /* Uses the padding of the tool, to keep the text readable. */
+  .flow-diagram {
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+  }
+
   .life-diagram {
     gap: 4px;
   }
@@ -1502,22 +1754,23 @@ select.text-field option {
   }
 
   /* Leaves room for the two buttons. */
-  .life-stages-header h2 {
+  .life-stages-header h2,
+  .element-flow h2 {
     font-size: 1.1rem;
   }
 
-  .life-legend {
+  :is(.life-legend, .flow-legend) {
     gap: 0;
     font-size: 0.75rem;
   }
 
-  .life-legend button {
+  :is(.life-legend, .flow-legend) button {
     gap: 5px;
     min-height: 36px;
     padding-inline: 3px;
   }
 
-  .life-legend button::before {
+  :is(.life-legend, .flow-legend) button::before {
     width: 14px;
   }
 
@@ -1597,5 +1850,6 @@ select.text-field option {
   *::before,
   *::after {
     transition: none !important;
+    animation: none !important;
   }
 }
