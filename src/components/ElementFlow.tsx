@@ -34,8 +34,11 @@ const sourceNames = { month: 'Nguyệt', day: 'Nhật' } as const
 type SourceId = keyof typeof sourceNames
 const sourceIds = Object.keys(sourceNames) as SourceId[]
 
-const describeClash = (sources: SourceId[]) =>
-  `${sources.map((source) => sourceNames[source]).join(', ')} xung`
+/** What clashes with a line: the month, the day or a moving line. */
+type Clash = { name: string; isLine: boolean }
+
+const describeClash = (clashes: Clash[]) =>
+  `${clashes.map(({ name, isLine }) => (isLine ? `${name} động` : name)).join(', ')} xung`
 
 type Toggle = Flow | SourceId
 
@@ -103,7 +106,7 @@ function Seal({ x = 0, y = 0, isHollow = false }: SealProps) {
   )
 }
 
-/** Marks a line that clashes with the month or the day. */
+/** Marks a line that the month, the day or a moving line clashes with. */
 function Bolt({ x = 0, y = 0 }: { x?: number; y?: number }) {
   return (
     <path
@@ -209,7 +212,7 @@ const keyItems: { sample: ReactNode; text: string }[] = [
         <Bolt />
       </svg>
     ),
-    text: 'Hào bị Nguyệt hoặc Nhật xung',
+    text: 'Hào bị Nguyệt, Nhật hoặc hào động xung',
   },
 ]
 
@@ -323,11 +326,39 @@ function ElementFlow({
     }),
   )
 
-  /** The sources that clash with a branch. */
-  const getClashes = (branch: Branch) =>
-    sourceIds.filter((source) =>
-      getRelation(branch, sourceBranches[source]).branch.includes('Xung'),
+  const isClash = (a: Branch, b: Branch) =>
+    getRelation(a, b).branch.includes('Xung')
+
+  /** Still lines do not clash with others by themselves. */
+  function getClashes(branch: Branch): Clash[] {
+    return [
+      ...sourceIds
+        .filter((source) => isClash(branch, sourceBranches[source]))
+        .map((source) => ({ name: sourceNames[source], isLine: false })),
+      ...primary.notes.flatMap((note, i) =>
+        primary.lines[i].moving && isClash(branch, note.branch)
+          ? [{ name: lineLabels[i], isLine: true }]
+          : [],
+      ),
+    ]
+  }
+
+  /** Whether a moving line of an element clashes with a line of another. */
+  function hasLineClash(from: Element, to: Element) {
+    // A selected line only speaks for itself.
+    const getLines = (element: Element) =>
+      primary.notes.flatMap((note, index) =>
+        note.element === element &&
+        (element !== selectedElement || index === selected)
+          ? [{ branch: note.branch, moving: primary.lines[index].moving }]
+          : [],
+      )
+    return getLines(from).some(
+      (line) =>
+        line.moving &&
+        getLines(to).some(({ branch }) => isClash(line.branch, branch)),
     )
+  }
 
   /** Whether the month or the day has a relation with a line of the element. */
   function hasRelation(
@@ -353,8 +384,9 @@ function ElementFlow({
 
   /** The text by tip id. */
   const tipTexts = new Map<string, string>()
-  for (const { from, flow, isBroken } of lineArrows) {
-    tipTexts.set(from + flow, flowNames[flow] + (isBroken ? ' (đứt)' : ''))
+  for (const { from, to, flow, isBroken } of lineArrows) {
+    const suffix = isBroken ? ' (đứt)' : hasLineClash(from, to) ? ', Xung' : ''
+    tipTexts.set(from + flow, flowNames[flow] + suffix)
   }
   for (const { source, to, flow } of sourceArrows) {
     tipTexts.set(
@@ -452,7 +484,7 @@ function ElementFlow({
     // The name of the source only fits beside a line without a seal.
     const clashName =
       clashes.length === 1 && !moving && !stirred
-        ? sourceNames[clashes[0]]
+        ? clashes[0].name
         : null
     const hasTip = tipTexts.has(`line${index}`)
     let textX = x

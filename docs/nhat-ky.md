@@ -228,6 +228,12 @@ Ghi lại những việc đã làm, mới nhất ở cuối. Giờ Việt Nam (U
 - Trên sơ đồ, hào ám động có con dấu Đ rỗng, và mũi tên đi ra từ hào đó đậm như của hào động.
 - Phần xét nằm ở `isStirred` trong `src/lib/relations.ts`.
 
+### 07:38 – Xung từ hào động
+
+- Hào bị hào động khác xung cũng có tia chớp, kèm tên hào động nếu đủ chỗ; trỏ vào để xem hào nào xung. Hai hào động xung nhau thì cả hai đều có. Hai hào tĩnh xung nhau không đánh dấu.
+- Mũi tên từ hành của hào động ghi thêm "Xung" khi hào đó xung một hào của hành kia.
+- Ám động vẫn chỉ xét nhật xung.
+
 ## Các mục trong app
 
 | Mục | Vai trò | Trạng thái |
